@@ -5,13 +5,17 @@ Licensed under the MIT License.
 
 # <img src="orion-core/assets/orion-astraeus-heading.svg" alt="" width="72" align="middle" /> Changelog
 
-User-visible changes to Orion Astraeus. Entries are grouped by behavior rather
-than by commit. The manifests currently use `0.1.0`; the entries below are an
-unreleased development baseline, not a dated release announcement.
-
 [README](README.md) · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTION.md)
 
-## Unreleased
+## 0.1.1 — Rust
+
+- Fix a concurrent Rust graph build panic when a reverse edge arrives between
+  publishing a node and reading it back. Both insertion paths now share the
+  same temporary degree limit. Final pruning still enforces the requested degree.
+- Raise the minimum fixed dependency versions for the Rust library and CLI.
+  The PyPI distribution remains at 0.1.0.
+
+## 0.1.0
 
 ### Experimental storage
 

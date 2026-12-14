@@ -16,7 +16,7 @@ panic contracts. Enable `cli` only for command-line adapter support.
 
 ```toml
 [dependencies]
-orion-ann = "0.1.0"
+orion-ann = "0.1.1"
 ```
 
 Use `IndexOptions::from_yaml` to load index settings. Dataset presets are available only in the benchmark package.

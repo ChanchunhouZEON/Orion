@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://crates.io/crates/orion-ann"><img alt="crates.io" src="https://img.shields.io/crates/v/orion-ann?label=crates.io&amp;color=377EAD&amp;labelColor=17263D" /></a>
   <a href="https://pypi.org/project/orion-ann/"><img alt="PyPI" src="https://img.shields.io/pypi/v/orion-ann?color=377EAD&amp;labelColor=17263D" /></a>
-  <a href="https://docs.rs/orion-ann/"><img alt="docs.rs" src="https://img.shields.io/docsrs/orion-ann?label=docs.rs&amp;labelColor=17263D" /></a>
+  <a href="https://docs.rs/orion-ann/"><img alt="docs.rs" src="https://img.shields.io/docsrs/orion-ann?label=docs.rs&amp;color=377EAD&amp;labelColor=17263D" /></a>
 </p>
 
 <p align="center">
@@ -95,7 +95,7 @@ Apple M4 Max · k=10 · 三轮 · 1 或 8 个并发客户端。
 
 ```toml
 [dependencies]
-orion-ann = "0.1.0"
+orion-ann = "0.1.1"
 ```
 
 ```rust
@@ -174,7 +174,7 @@ result = restored.search("queries.fbin", k=10, search_list_size=100)
 通过默认关闭的 `experimental-graph` feature，从内存或 STAG 文件导入 supplier 命名的 `local / remote / extra` 分区。Orion 校验 ID、容量和分区间重复边，保留原始入口及邻居顺序，复用现有搜索引擎。默认构图行为不变；导入后使用普通 `Index` 接口校准、搜索和保存，恢复快照不需要该 feature。
 
 ```toml
-orion-ann = { version = "0.1.0", features = ["experimental-graph"] }
+orion-ann = { version = "0.1.1", features = ["experimental-graph"] }
 ```
 
 [Import guide](orion-runtime/src/guide/supplier.md) · [Staged format](docs/supplier-staged.md)
@@ -205,7 +205,7 @@ orion-ann = { version = "0.1.0", features = ["experimental-graph"] }
 安装 CLI 后可直接搜索文件。
 
 ```bash
-cargo install orion-ann-cli --version 0.1.0 --locked
+cargo install orion-ann-cli --version 0.1.1 --locked
 orion \
   --base /data/base.fbin --query /data/query.fbin --metric l2 \
   --k 10 --search-l 100 --output results.jsonl

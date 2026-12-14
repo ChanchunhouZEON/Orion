@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from common import clean_env, run
-from versions import python_version
+from versions import cargo_versions, python_version
 
 
 def stable_version(value):
@@ -20,7 +20,13 @@ def stable_version(value):
     return value
 
 
-def verify(root, version):
+def release_versions(repo, requested):
+    """A Rust release tag does not imply a matching wheel release."""
+    rust = requested or cargo_versions(repo)["orion-ann"]
+    return stable_version(rust), stable_version(python_version(repo / "orion-py"))
+
+
+def verify(root, version, wheel_version):
     env = clean_env()
     scripts = Path(__file__).resolve().parent
     (root / "src").mkdir()
@@ -41,13 +47,13 @@ orion-ann = "={version}"
     run([sys.executable, "-m", "venv", root / "venv"], root, env)
     python = root / "venv/bin/python"
     run([python, "-m", "pip", "install", "--only-binary=:all:", "--no-cache-dir",
-         "--index-url", "https://pypi.org/simple", f"orion-ann=={version}"], root, env)
+         "--index-url", "https://pypi.org/simple", f"orion-ann=={wheel_version}"], root, env)
     run([python, "-m", "pip", "check"], root, env)
     run([python, "-I", scripts / "wheel_smoke.py"], root, env)
 
 
 if __name__ == "__main__":
     requested = sys.argv[1] if len(sys.argv) > 1 else ""
-    default = python_version(Path(__file__).resolve().parents[3] / "orion-py")
+    versions = release_versions(Path(__file__).resolve().parents[3], requested)
     with tempfile.TemporaryDirectory(prefix="orion-registry-") as directory:
-        verify(Path(directory), stable_version(requested or default))
+        verify(Path(directory), *versions)

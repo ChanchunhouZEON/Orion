@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Stable version to verify (defaults to the checked-out manifest)
+        description: Stable Rust version (PyPI follows orion-py/pyproject.toml)
         type: string
         required: false
 

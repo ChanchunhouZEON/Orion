@@ -132,6 +132,11 @@ impl VertexAndNeighbors {
         (nbrs, degree / 2)
     }
 
+    /// Reverse edges can temporarily exceed the final degree until cleanup.
+    pub(crate) fn insertion_limit(range: u32) -> usize {
+        (GRAPH_SLACK_FACTOR * range as f64) as usize
+    }
+
     /// Original unsorted add — used when `orion` is NOT enabled.
     pub fn add_to_neighbors(&mut self, node_id: u32, range: u32) -> Option<Vec<u32>> {
         if self.neighbors.contains(&node_id) {
@@ -140,7 +145,7 @@ impl VertexAndNeighbors {
 
         let neighbor_len = self.neighbors.len();
 
-        if neighbor_len < (GRAPH_SLACK_FACTOR * range as f64) as usize {
+        if neighbor_len < Self::insertion_limit(range) {
             self.neighbors.push(node_id);
             return None;
         }
@@ -168,7 +173,7 @@ impl VertexAndNeighbors {
 
         let neighbor_len = self.neighbors.len();
 
-        if neighbor_len >= (GRAPH_SLACK_FACTOR * range as f64) as usize {
+        if neighbor_len >= Self::insertion_limit(range) {
             // Overflow — return copy for re-prune (distances not needed, pool rebuilt).
             let mut copy = Vec::with_capacity(neighbor_len + 1);
             copy.extend_from_slice(&self.neighbors);

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://crates.io/crates/orion-ann"><img alt="crates.io" src="https://img.shields.io/crates/v/orion-ann?label=crates.io&amp;color=377EAD&amp;labelColor=17263D" /></a>
   <a href="https://pypi.org/project/orion-ann/"><img alt="PyPI" src="https://img.shields.io/pypi/v/orion-ann?color=377EAD&amp;labelColor=17263D" /></a>
-  <a href="https://docs.rs/orion-ann/"><img alt="docs.rs" src="https://img.shields.io/docsrs/orion-ann?label=docs.rs&amp;labelColor=17263D" /></a>
+  <a href="https://docs.rs/orion-ann/"><img alt="docs.rs" src="https://img.shields.io/docsrs/orion-ann?label=docs.rs&amp;color=377EAD&amp;labelColor=17263D" /></a>
 </p>
 
 <p align="center">
@@ -118,7 +118,7 @@ Add [orion-ann](https://crates.io/crates/orion-ann) to your application’s `Car
 
 ```toml
 [dependencies]
-orion-ann = "0.1.0"
+orion-ann = "0.1.1"
 ```
 
 ```rust
@@ -209,7 +209,7 @@ in the snapshot. Rust offers the same `Index::save` / `Index::open` workflow.
 Import your supplier’s named, ordered `local / remote / extra` partitions from memory or a portable STAG file. Orion validates IDs, capacities and partition disjointness, preserves the supplied entry, and uses its existing search engine. Enable `experimental-graph`; the default builder is unchanged. Calibrate, search and save through the ordinary `Index` API. Snapshots reopen without the supplier feature.
 
 ```toml
-orion-ann = { version = "0.1.0", features = ["experimental-graph"] }
+orion-ann = { version = "0.1.1", features = ["experimental-graph"] }
 ```
 
 [Import guide](orion-runtime/src/guide/supplier.md) · [Staged format](docs/supplier-staged.md)
@@ -247,7 +247,7 @@ report when relevant.
 Install the CLI to search files directly.
 
 ```bash
-cargo install orion-ann-cli --version 0.1.0 --locked
+cargo install orion-ann-cli --version 0.1.1 --locked
 orion \
   --base /data/base.fbin --query /data/query.fbin --metric l2 \
   --k 10 --search-l 100 --output results.jsonl

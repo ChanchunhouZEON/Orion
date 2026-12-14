@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from compatibility import compatible, signature
-from registry import stable_version
+from registry import release_versions, stable_version
 from versions import python_version
 
 
@@ -33,6 +33,13 @@ class CompatibilityTests(unittest.TestCase):
         ]:
             with self.subTest(candidate=candidate):
                 self.assertFalse(compatible(old, candidate))
+
+    def test_rust_tag_does_not_override_python_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            (repo / "orion-py").mkdir()
+            (repo / "orion-py/pyproject.toml").write_text('[project]\nversion = "0.1.0"\n')
+            self.assertEqual(release_versions(repo, "v0.1.1"), ("0.1.1", "0.1.0"))
 
     def test_registry_version_is_exact(self):
         for value in ["v1.2.3", "1.2.3"]:

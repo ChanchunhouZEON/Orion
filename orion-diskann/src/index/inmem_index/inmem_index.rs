@@ -252,7 +252,11 @@ where
     ) -> Result<(), ANNError> {
         let neighbors = {
             let vertex = self.final_graph.read_vertex_and_neighbors(vertex_id)?;
-            assert!(vertex.size() <= self.configuration.index_write_parameter.max_degree as usize);
+            // Another worker can append reverse edges between publication and this read.
+            // cleanup_graph restores the final degree bound after all insertions finish.
+            let range = self.configuration.index_write_parameter.max_degree;
+            let limit = crate::model::VertexAndNeighbors::insertion_limit(range);
+            assert!(vertex.size() <= limit);
             vertex.get_neighbors().clone()
         };
         // Release the source read lock before acquiring any neighbor write lock.

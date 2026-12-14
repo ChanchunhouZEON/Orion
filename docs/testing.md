@@ -141,9 +141,9 @@ the existing calls and return the same IDs after opening both snapshots on the
 same machine. This check does not cover cross-architecture migration.
 
 [Public installation](../.github/workflows/registry-check.yml) runs when a
-GitHub Release is published or on manual dispatch. Use a stable tag such as
-`v0.1.0` after all packages are available. To repeat it locally, run
-`python3 .github/scripts/release/registry.py v0.1.0` with Python 3.11 or newer.
+GitHub Release is published or on manual dispatch. The tag selects the Rust version.
+PyPI follows the version in `orion-py/pyproject.toml`. To repeat it locally, run
+`python3 .github/scripts/release/registry.py v0.1.1` with Python 3.11 or newer.
 It installs from crates.io and PyPI in a temporary directory without local
 patches. None of these workflows publishes packages.
 

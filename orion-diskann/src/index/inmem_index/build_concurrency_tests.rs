@@ -98,3 +98,44 @@ fn reciprocal_updates_release_source_locks_before_reverse_edges() {
         assert_eq!(index.final_graph.to_neighbor_vec(node).unwrap(), expected);
     }
 }
+
+#[test]
+fn reverse_insert_between_publish_and_snapshot() {
+    let params = IndexWriteParametersBuilder::new(16, 8)
+        .with_num_threads(2)
+        .build();
+    let config = IndexConfiguration::new(Metric::L2, 32, 32, 10, false, 0, false, 0, 1.0, params);
+    let mut index = InmemIndex::<f32, 32>::new(config).unwrap();
+    index.num_active_pts = 10;
+    for n in 0..10 {
+        index.dataset.data[n * 32..(n + 1) * 32].fill(n as f32);
+    }
+    let mut scratch =
+        InMemQueryScratch::new(16, &index.configuration.index_write_parameter, false).unwrap();
+    // Replay the interleaving directly. Worker A publishes a full list,
+    // then worker B adds 9 -> 0's reverse edge before A takes its snapshot.
+    {
+        let mut neighbors = super::AdjacencyList::for_range(8);
+        neighbors.extend(1..=8);
+        let mut node = index.final_graph.write_vertex_and_neighbors(0).unwrap();
+        #[cfg(feature = "orion")]
+        {
+            let distances = neighbors
+                .iter()
+                .map(|&i| index.get_distance(0, i).unwrap())
+                .collect();
+            node.set_neighbors_sorted(neighbors, distances);
+        }
+        #[cfg(not(feature = "orion"))]
+        node.set_neighbors(neighbors);
+    }
+    index.inter_insert(9, &vec![0], 8, &mut scratch).unwrap();
+    assert_eq!(index.get_neighbor_count(0).unwrap(), 9);
+    index.update_neighbors_of_vertex(0, &mut scratch).unwrap();
+    assert_eq!(index.final_graph.to_neighbor_vec(9).unwrap(), vec![0]);
+
+    // Slack belongs to construction only. The exported graph must obey R.
+    index.initialize_query_scratch(2, 16).unwrap();
+    index.cleanup_graph(&[0]).unwrap();
+    assert!(index.get_neighbor_count(0).unwrap() <= 8);
+}

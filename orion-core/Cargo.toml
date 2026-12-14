@@ -3,7 +3,7 @@
 
 [package]
 name = "orion-ann-core"
-version = "0.1.0"
+version = "0.1.1"
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -28,7 +28,7 @@ orion-ann-error = { version = "0.1.0", path = "../orion-error" }
 bytemuck = { workspace = true }
 orion-ann-platform = { version = "0.1.0", path = "../orion-platform" }
 orion-ann-vector = { version = "0.1.0", path = "../orion-vector" }
-orion-ann-diskann = { version = "0.1.0", path = "../orion-diskann", features = ["orion"]}
+orion-ann-diskann = { version = "0.1.1", path = "../orion-diskann", features = ["orion"]}
 rand = { workspace = true }
 rayon = { workspace = true }
 crossbeam = { workspace = true }
