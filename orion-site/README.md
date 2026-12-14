@@ -214,3 +214,12 @@ ratios and cross-dataset geometric means are labeled separately.
 `npm test` checks portable data, sampling requirements, coverage, shared parameter
 selection, no extrapolation, aggregate parity with the Python exporter, legend
 toggling, zoom bounds, empty states, and SSR rendering of the triptych and table. `npm run build` runs Svelte/TypeScript validation and a production build.
+
+## Text-only documentation
+
+Vite copies [public/llms.txt](public/llms.txt) unchanged to
+`/Orion/llms.txt`. The index links to the library guides on `main` so that
+clients without JavaScript can read the same examples as repository users.
+Keep links under the project subpath for site assets. Check new library links
+against the published branch before deploying. The install examples and their
+version pins live in `docs/quickstart.md` on `main`.

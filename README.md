@@ -2,6 +2,8 @@
 
 [Open the homepage](https://chanchunhouzeon.github.io/Orion/) · [Orion library](https://github.com/ChanchunhouZEON/Orion/tree/main)
 
+[Text-only documentation index](orion-site/public/llms.txt) · [Application quickstart](https://github.com/ChanchunhouZEON/Orion/blob/main/docs/quickstart.md)
+
 This independent `pages` branch owns the project website and its curated
 measurement archive. It has no Rust source checkout. Website updates stay on
 this branch; do not merge it into `main`.

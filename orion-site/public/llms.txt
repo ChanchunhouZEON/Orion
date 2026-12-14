@@ -1,0 +1,28 @@
+# Orion Astraeus (orion-ann)
+
+> Embedded approximate nearest neighbor search for Rust and Python. Use Orion to search existing embeddings for local RAG, semantic search or image retrieval without a separate database service. The application supplies embeddings and stores the original documents.
+
+Install orion-ann and import orion_ann. The CLI package is orion-ann-cli and its executable is orion. Rust and Python releases have independent versions.
+
+## Start here
+
+- [Runnable Python, Rust and CLI quickstart](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/docs/quickstart.md): Build a local index, calibrate per k, retrieve business IDs and scores, restore a snapshot, or estimate file memory. Includes common errors.
+- [Python API](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-py/README.md): NumPy arrays, file input, supported dtypes, calibration and exceptions.
+- [Rust API](https://docs.rs/orion-ann/latest/orion_ann/): Public types, methods and feature flags. Select the installed crate version when targeting an older release.
+- [CLI guide](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/docs/cli.md): YAML configuration, query streams, JSONL results and preflight. Dataset presets belong to the benchmark runner.
+
+## Integration decisions
+
+- [Configure an index](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-runtime/src/guide/configuration.md): Graph sources, metrics, memory budgets and placement.
+- [Search contract](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-runtime/src/guide/search.md): Calibrate each requested k before serving. Read only the valid prefix of each result row. Exact candidate scores do not guarantee exact global top-k.
+- [Restart or relocate an index](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-runtime/src/guide/cache.md): A working cache reuses built objects. A snapshot restores calibration. Keep the original base and shared object store with the manifest.
+- [Filter by labels](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-runtime/src/guide/labels.md): Label updates and filtered search.
+- [Build and platform support](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/docs/platforms.md): Target architectures, build prerequisites and SIMD dispatch.
+
+## Optional
+
+- [Source and benchmark tables](https://github.com/ChanchunhouZEON/Orion): Compare throughput using the stated hardware, thread count and recall floor.
+- [Interactive search walkthrough](https://chanchunhouzeon.github.io/Orion/): Explore graph traversal, admission rate and distance cascades.
+- [Calibration diagnostics](https://chanchunhouzeon.github.io/Orion/data/search-diagnostics.json): Historical aggregate measurements, not individual query traces.
+- [PyPI](https://pypi.org/project/orion-ann/): Python wheels and release history.
+- [crates.io](https://crates.io/crates/orion-ann): Rust package versions and dependencies.
