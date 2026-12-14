@@ -1,0 +1,35 @@
+# Copyright (c) Chanchunhou. All rights reserved.
+# Licensed under the MIT License.
+
+name: Public installation
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version to verify (defaults to the checked-out manifest)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-rust
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test external consumers without workspace patches
+        env:
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: python .github/scripts/release/registry.py "$VERSION"

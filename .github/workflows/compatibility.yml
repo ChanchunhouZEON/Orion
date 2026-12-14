@@ -1,0 +1,61 @@
+# Copyright (c) Chanchunhou. All rights reserved.
+# Licensed under the MIT License.
+
+name: API compatibility
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUSTFLAGS: ''
+  CARGO_ENCODED_RUSTFLAGS: ''
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-semver-checks@0.52.0
+      - name: Compare the public API with crates.io
+        run: cargo +stable semver-checks check-release -p orion-ann --default-features
+      - name: Report internal library changes
+        continue-on-error: true
+        run: |
+          cargo +stable semver-checks check-release --default-features \
+            -p orion-ann-core -p orion-ann-vector -p orion-ann-platform \
+            -p orion-ann-error -p orion-ann-logger -p orion-ann-parlay \
+            -p orion-ann-diskann -p orion-ann-diagnostics
+
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-rust
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Record the latest PyPI API and calibrated snapshots
+        run: |
+          python -m venv "$RUNNER_TEMP/baseline"
+          py="$RUNNER_TEMP/baseline/bin/python"
+          "$py" -m pip install --only-binary=:all: orion-ann
+          "$py" -I .github/scripts/release/compatibility.py record "$RUNNER_TEMP/contract"
+      - name: Check public signatures and reopen both snapshots
+        run: |
+          python -m venv "$RUNNER_TEMP/candidate"
+          source "$RUNNER_TEMP/candidate/bin/activate"
+          python -m pip install maturin==1.16.0
+          maturin build --locked --manifest-path orion-py/Cargo.toml --profile python --out "$RUNNER_TEMP/wheels"
+          python -m pip install "$RUNNER_TEMP"/wheels/*.whl
+          python -I .github/scripts/release/compatibility.py check "$RUNNER_TEMP/contract"

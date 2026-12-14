@@ -125,11 +125,27 @@ searches. The runner builds a local extension and CLI; no wheel is published.
 Release preparation additionally checks executable Rust configuration/build/cache/
 search examples, CLI/Python error-report consistency and panic-boundary recovery.
 The `portable-api` CI job compiles without global AVX flags and exercises automatic
-L2 dispatch. [Release validation](../.github/workflows/release-check.yml) verifies all ten
-Cargo packages (including shared errors and diagnostics), builds an external Rust consumer from the extracted packages,
-and installs the CLI. It also checks default ParlayANN construction with f32/u8
-in installed wheels and independently rebuilds and installs the sdist. These
-checks run on every push and pull request and never publish artifacts.
+L2 dispatch. [Release validation](../.github/workflows/release-check.yml) checks the ten
+public crates and the private `orion-ann-ssd` archive on every push and pull
+request. It resolves an external Rust consumer against the extracted archives,
+installs the CLI, checks f32/u8 graph construction with the installed wheels
+and independently rebuilds the sdist. Package versions come from Cargo metadata
+and the Python project manifest.
+
+[API compatibility](../.github/workflows/compatibility.yml) runs on pushes and
+pull requests to main. It checks the default Rust API against crates.io and
+reports changes to internal libraries without blocking the public API check.
+A separate Python environment records the latest stable PyPI wheel's call
+signatures and saves calibrated f32 and u8 snapshots. The candidate must accept
+the existing calls and return the same IDs after opening both snapshots on the
+same machine. This check does not cover cross-architecture migration.
+
+[Public installation](../.github/workflows/registry-check.yml) runs when a
+GitHub Release is published or on manual dispatch. Use a stable tag such as
+`v0.1.0` after all packages are available. To repeat it locally, run
+`python3 .github/scripts/release/registry.py v0.1.0` with Python 3.11 or newer.
+It installs from crates.io and PyPI in a temporary directory without local
+patches. None of these workflows publishes packages.
 
 DiskANN CSR stride/capacity boundary regressions are included in `portable-api`.
 

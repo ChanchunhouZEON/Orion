@@ -9,6 +9,7 @@ import shutil
 import tempfile
 import tomllib
 
+from versions import cargo_versions
 from common import PACKAGES, audit_names, checksums, clean_env, extract, run
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -20,6 +21,7 @@ repo = Path(__file__).resolve().parents[3]
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
 env = clean_env()
+versions = cargo_versions(repo)
 with tempfile.TemporaryDirectory(prefix='orion-crate-validation-') as temporary:
     scratch = Path(temporary)
     if args.archives:
@@ -27,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix='orion-crate-validation-') as temporary:
     else:
         target = scratch / 'package-target'
         # Validate extracted archives together below, including the CLI installation.
-        # Unpublished workspace crates cannot be verified through the public registry.
+        # The registry may have the same version but different code.
         command = ['cargo', 'package', '--locked', '--no-verify', '--workspace',
                    '--exclude', 'adsampling', '--exclude', 'orion-ann-python',
                    '--exclude', 'orion-ann-wasm', '--target-dir', target]
@@ -47,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix='orion-crate-validation-') as temporary:
         manifest = tomllib.loads((root / 'Cargo.toml').read_text())
         package = manifest['package']
         name = package['name']
-        assert package['version'] == '0.1.0' and name in PACKAGES, package
+        assert name in PACKAGES and package['version'] == versions[name], package
         assert (root / 'LICENSE').is_file() and (root / 'README.md').is_file(), name
         packages[name] = root
         shutil.copy2(archive, output / archive.name)
@@ -56,18 +58,18 @@ with tempfile.TemporaryDirectory(prefix='orion-crate-validation-') as temporary:
     assert (packages['orion-ann-parlay'] / 'vendor/algorithms/vamana/index.h').is_file()
     assert not (packages['orion-ann'] / 'configs').exists(), 'dataset presets belong to benchmark'
 
-    # Patch only the unpublished Orion packages, using extracted .crate payloads.
+    # Resolve the candidate from extracted archives, even after publication.
     # The consumer has no dependency on the checkout, scripts, or its .cargo flags.
     patches = '[patch.crates-io]\n' + ''.join(
         f'{name} = {{ path = {json.dumps(str(path))} }}\n' for name, path in sorted(packages.items()))
     consumer = scratch / 'consumer'
     (consumer / 'src').mkdir(parents=True)
-    (consumer / 'Cargo.toml').write_text('''[package]
+    (consumer / 'Cargo.toml').write_text(f'''[package]
 name = "orion-release-consumer"
 version = "0.0.0"
 edition = "2021"
 [dependencies]
-orion-ann = "=0.1.0"
+orion-ann = "={versions['orion-ann']}"
 ''' + patches)
     shutil.copy2(Path(__file__).with_name('rust_smoke.rs'), consumer / 'src/main.rs')
     env['CARGO_TARGET_DIR'] = str(scratch / 'consumer-target')

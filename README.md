@@ -3,6 +3,12 @@
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <a href="README.yue.md" lang="yue">粵語</a></p>
 
 <p align="center">
+  <a href="https://crates.io/crates/orion-ann"><img alt="crates.io" src="https://img.shields.io/crates/v/orion-ann?label=crates.io&amp;color=377EAD&amp;labelColor=17263D" /></a>
+  <a href="https://pypi.org/project/orion-ann/"><img alt="PyPI" src="https://img.shields.io/pypi/v/orion-ann?color=377EAD&amp;labelColor=17263D" /></a>
+  <a href="https://docs.rs/orion-ann/"><img alt="docs.rs" src="https://img.shields.io/docsrs/orion-ann?label=docs.rs&amp;labelColor=17263D" /></a>
+</p>
+
+<p align="center">
   <a href=".github/workflows/ci.yml"><img alt="Safety tests: Miri and adversarial inputs" src="https://img.shields.io/badge/safety-Miri_%2B_adversarial_tests-377EAD?style=flat&amp;labelColor=17263D" /></a>
   <a href="orion-runtime/src/guide/cache.md"><img alt="Verified persistence: SHA-256" src="https://img.shields.io/badge/integrity-SHA--256-377EAD?style=flat&amp;labelColor=17263D" /></a>
   <a href="docs/platforms.md#native-ci-matrix"><img alt="OS targets: Linux and macOS" src="https://img.shields.io/badge/OS-Linux_%7C_macOS-377EAD?style=flat&amp;labelColor=17263D" /></a>
@@ -108,11 +114,11 @@ builder.
 
 ### Rust: one dependency, build and search
 
-In an application next to your `Orion` checkout:
+Add [orion-ann](https://crates.io/crates/orion-ann) to your application’s `Cargo.toml`.
 
 ```toml
 [dependencies]
-orion-ann = { path = "../Orion/orion-runtime" }
+orion-ann = "0.1.0"
 ```
 
 ```rust
@@ -151,13 +157,12 @@ Calibrate once per requested `k`; missing calibration returns `InvalidState`.
 
 ### Python: NumPy in, neighbor IDs out
 
-From the repository root, in a virtual environment:
+Install [orion-ann](https://pypi.org/project/orion-ann/) in a Python 3.9+ virtual environment. Prebuilt wheels cover macOS ARM64 and Linux x86_64.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'numpy>=1.24,<3' 'maturin>=1.9,<2'
-maturin develop --manifest-path orion-py/Cargo.toml --profile python
+python -m pip install orion-ann==0.1.0
 ```
 
 ```python
@@ -204,7 +209,7 @@ in the snapshot. Rust offers the same `Index::save` / `Index::open` workflow.
 Import your supplier’s named, ordered `local / remote / extra` partitions from memory or a portable STAG file. Orion validates IDs, capacities and partition disjointness, preserves the supplied entry, and uses its existing search engine. Enable `experimental-graph`; the default builder is unchanged. Calibrate, search and save through the ordinary `Index` API. Snapshots reopen without the supplier feature.
 
 ```toml
-orion-ann = { path = "orion-runtime", features = ["experimental-graph"] }
+orion-ann = { version = "0.1.0", features = ["experimental-graph"] }
 ```
 
 [Import guide](orion-runtime/src/guide/supplier.md) · [Staged format](docs/supplier-staged.md)
@@ -239,11 +244,11 @@ report when relevant.
 
 ## CLI
 
-Build the CLI when you want file-to-file search without an application wrapper:
+Install the CLI to search files directly.
 
 ```bash
-cargo build --locked --release -p orion-ann-cli --bin orion
-./target/release/orion \
+cargo install orion-ann-cli --version 0.1.0 --locked
+orion \
   --base /data/base.fbin --query /data/query.fbin --metric l2 \
   --k 10 --search-l 100 --output results.jsonl
 ```

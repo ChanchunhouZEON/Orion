@@ -11,6 +11,7 @@ import sys
 import tempfile
 import zipfile
 
+from versions import python_version
 from common import audit_names, checksums, clean_env, extract, run
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -39,7 +40,8 @@ with zipfile.ZipFile(wheel) as archive:
     audit_names(names)
     metadata_path = next(n for n in names if n.endswith('.dist-info/METADATA'))
     metadata = email.message_from_bytes(archive.read(metadata_path))
-    assert metadata['Name'].replace('_', '-') == 'orion-ann' and metadata['Version'] == '0.1.0'
+    assert metadata['Name'].replace('_', '-') == 'orion-ann'
+    assert metadata['Version'] == python_version(Path(__file__).resolve().parents[3] / 'orion-py')
     for license in ['LICENSE', 'ParlayANN-LICENSE', 'Parlaylib-LICENSE']:
         assert any(n.endswith('/' + license) for n in names), license
     assert 'abi3' in wheel.name, wheel.name
@@ -75,6 +77,7 @@ with tempfile.TemporaryDirectory(prefix='orion-python-validation-') as temporary
         # A fresh build target and pip's isolated PEP 517 environment ensure the
         # source archive can compile without the checkout or an existing binary.
         source = source_root / names[0].split('/')[0]
+        assert python_version(source) == metadata['Version'], 'sdist and wheel versions differ'
         run(['cargo', 'metadata', '--locked', '--format-version', '1',
              '--manifest-path', source / 'orion-py/Cargo.toml'], scratch, env, capture=True)
         builder = scratch / 'builder'

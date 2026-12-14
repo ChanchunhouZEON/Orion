@@ -3,6 +3,12 @@
 <p align="center"><a href="README.md" lang="en">English</a> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a> · <strong lang="yue">粵語</strong></p>
 
 <p align="center">
+  <a href="https://crates.io/crates/orion-ann"><img alt="crates.io" src="https://img.shields.io/crates/v/orion-ann?label=crates.io&amp;color=377EAD&amp;labelColor=17263D" /></a>
+  <a href="https://pypi.org/project/orion-ann/"><img alt="PyPI" src="https://img.shields.io/pypi/v/orion-ann?color=377EAD&amp;labelColor=17263D" /></a>
+  <a href="https://docs.rs/orion-ann/"><img alt="docs.rs" src="https://img.shields.io/docsrs/orion-ann?label=docs.rs&amp;labelColor=17263D" /></a>
+</p>
+
+<p align="center">
   <a href=".github/workflows/ci.yml"><img alt="Safety tests: Miri and adversarial inputs" src="https://img.shields.io/badge/safety-Miri_%2B_adversarial_tests-377EAD?style=flat&amp;labelColor=17263D" /></a>
   <a href="orion-runtime/src/guide/cache.md"><img alt="Verified persistence: SHA-256" src="https://img.shields.io/badge/integrity-SHA--256-377EAD?style=flat&amp;labelColor=17263D" /></a>
   <a href="docs/platforms.md#native-ci-matrix"><img alt="OS targets: Linux and macOS" src="https://img.shields.io/badge/OS-Linux_%7C_macOS-377EAD?style=flat&amp;labelColor=17263D" /></a>
@@ -85,11 +91,11 @@ Apple M4 Max · k=10 · 三輪 · 1 或 8 個並發客戶端。
 
 ### Rust：一個依賴，完成建圖同搜尋
 
-假設你嘅應用程式目錄同 `Orion` 原始碼目錄放喺同一層：
+喺應用程式嘅 `Cargo.toml` 加入 [orion-ann](https://crates.io/crates/orion-ann)。
 
 ```toml
 [dependencies]
-orion-ann = { path = "../Orion/orion-runtime" }
+orion-ann = "0.1.0"
 ```
 
 ```rust
@@ -124,13 +130,12 @@ fn main() -> orion_ann::Result<()> {
 
 ### Python：輸入 NumPy 陣列，取得鄰居 ID
 
-喺儲存庫根目錄建立並啟用虛擬環境：
+喺 Python 3.9+ 虛擬環境安裝 [orion-ann](https://pypi.org/project/orion-ann/)。macOS ARM64 同 Linux x86_64 都有預編譯 wheel。
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'numpy>=1.24,<3' 'maturin>=1.9,<2'
-maturin develop --manifest-path orion-py/Cargo.toml --profile python
+python -m pip install orion-ann==0.1.0
 ```
 
 ```python
@@ -169,7 +174,7 @@ result = restored.search("queries.fbin", k=10, search_list_size=100)
 開啟預設關閉嘅 `experimental-graph` feature，就可以由記憶體或者 STAG 檔案匯入 supplier 命名嘅 `local / remote / extra` 分區。Orion 會檢查 ID、容量同跨分區重複邊，保留原本入口同鄰居次序，沿用現有搜尋引擎。預設建圖方式不變；匯入後用普通 `Index` 介面校準、搜尋同儲存，還原快照唔需要呢個 feature。
 
 ```toml
-orion-ann = { path = "orion-runtime", features = ["experimental-graph"] }
+orion-ann = { version = "0.1.0", features = ["experimental-graph"] }
 ```
 
 [Import guide](orion-runtime/src/guide/supplier.md) · [Staged format](docs/supplier-staged.md)
@@ -197,11 +202,11 @@ orion-ann = { path = "orion-runtime", features = ["experimental-graph"] }
 
 ## CLI
 
-想直接對檔案執行搜尋，可以建置 CLI：
+裝好 CLI 就可以直接搜尋檔案。
 
 ```bash
-cargo build --locked --release -p orion-ann-cli --bin orion
-./target/release/orion \
+cargo install orion-ann-cli --version 0.1.0 --locked
+orion \
   --base /data/base.fbin --query /data/query.fbin --metric l2 \
   --k 10 --search-l 100 --output results.jsonl
 ```

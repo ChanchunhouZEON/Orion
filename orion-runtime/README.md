@@ -19,7 +19,7 @@ panic contracts. Enable `cli` only for command-line adapter support.
 orion-ann = "0.1.0"
 ```
 
-Dataset presets and YAML configuration belong exclusively to the unpublished benchmark package.
+Use `IndexOptions::from_yaml` to load index settings. Dataset presets are available only in the benchmark package.
 The CLI, Rust and Python interfaces share `IndexOptions` defaults.
 
 The default `parlay` feature bundles the ParlayANN memory builder for f32/u8 and

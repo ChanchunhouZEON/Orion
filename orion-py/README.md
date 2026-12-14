@@ -5,9 +5,19 @@ Licensed under the MIT License.
 
 # <img src="https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-core/assets/orion-astraeus-heading.svg" alt="" width="72" align="middle" /> Orion Python interface
 
-The distribution `orion-ann` exposes `orion-ann` through PyO3 and NumPy.
-Import it as `orion_ann`; the extension `orion_ann._native` is private.
-The source directory remains `orion-py`.
+## Installation
+
+Install [orion-ann](https://pypi.org/project/orion-ann/) with Python 3.9 or newer.
+
+```bash
+python -m pip install orion-ann==0.1.0
+python -c "from orion_ann import Index"
+```
+
+Prebuilt CPython wheels cover Linux x86_64 (manylinux 2.17+) and macOS 11+
+on Apple Silicon. Building from source requires Rust 1.92 or newer and a C++17
+compiler. Import the public API from `orion_ann`. The extension `orion_ann._native`
+is private.
 
 ## Local development
 
