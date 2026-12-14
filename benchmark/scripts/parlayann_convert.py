@@ -16,8 +16,13 @@ import tempfile
 
 import numpy as np
 
-FORMATS = {"fvecs": (4, True), "bvecs": (1, True),
-           "fbin": (4, False), "u8bin": (1, False), "ivecs": (4, True)}
+FORMATS = {
+    "fvecs": (4, True),
+    "bvecs": (1, True),
+    "fbin": (4, False),
+    "u8bin": (1, False),
+    "ivecs": (4, True),
+}
 DEFAULT_CHUNK_BYTES = 8 * 1024 * 1024
 
 
@@ -47,7 +52,7 @@ def inspect_vectors(path, vector_format):
         raise ValueError("truncated vector header")
 
     if per_record_header:
-        dimension, = struct.unpack("<I", header)
+        (dimension,) = struct.unpack("<I", header)
         stride = 4 + dimension * coordinate_bytes
         count, remainder = divmod(file_bytes, stride)
         if remainder:
@@ -85,33 +90,43 @@ def payload_chunks(path, vector_format, count, dimension, chunk_bytes):
                 yield block
 
 
-def convert_vectors(source, destination, vector_format, limit=0, chunk_bytes=DEFAULT_CHUNK_BYTES):
+def convert_vectors(
+    source, destination, vector_format, limit=0, chunk_bytes=DEFAULT_CHUNK_BYTES
+):
     if limit < 0 or chunk_bytes <= 0:
         raise ValueError("limit must be nonnegative and chunk bytes positive")
     count, dimension = inspect_vectors(source, vector_format)
     count = min(count, limit) if limit else count
     with atomic_output(destination) as output:
         output.write(struct.pack("<II", count, dimension))
-        for payload in payload_chunks(source, vector_format, count, dimension, chunk_bytes):
+        for payload in payload_chunks(
+            source, vector_format, count, dimension, chunk_bytes
+        ):
             output.write(payload)
     return count, dimension
 
 
-def convert_ground_truth(source, destination, query_count, base_count, chunk_bytes=DEFAULT_CHUNK_BYTES):
+def convert_ground_truth(
+    source, destination, query_count, base_count, chunk_bytes=DEFAULT_CHUNK_BYTES
+):
     count, neighbors = inspect_vectors(source, "ivecs")
     if count < query_count:
         raise ValueError("ground truth has fewer records than queries")
     with atomic_output(destination) as output:
         output.write(struct.pack("<II", query_count, neighbors))
-        for payload in payload_chunks(source, "ivecs", query_count, neighbors, chunk_bytes):
+        for payload in payload_chunks(
+            source, "ivecs", query_count, neighbors, chunk_bytes
+        ):
             if np.any(np.frombuffer(payload, dtype="<u4") >= base_count):
-                raise ValueError("ground truth IDs exceed loaded base; supply ground truth for this exact prefix")
+                raise ValueError(
+                    "ground truth IDs exceed loaded base; supply ground truth for this exact prefix"
+                )
             output.write(payload)
         # ParlayANN recall consumes IDs; its binary GT layout also requires distances.
         remaining = query_count * neighbors * 4
         zeros = bytes(min(chunk_bytes, remaining))
         while remaining:
-            block = zeros[:min(len(zeros), remaining)]
+            block = zeros[: min(len(zeros), remaining)]
             output.write(block)
             remaining -= len(block)
     return query_count, neighbors
@@ -125,8 +140,11 @@ def main():
     parser.add_argument("--query-format", choices=[x for x in FORMATS if x != "ivecs"])
     gt_args = parser.add_mutually_exclusive_group(required=True)
     gt_args.add_argument("--gt-ivecs")
-    gt_args.add_argument("--skip-groundtruth", action="store_true",
-                         help="Convert vectors only; caller must generate matching GT")
+    gt_args.add_argument(
+        "--skip-groundtruth",
+        action="store_true",
+        help="Convert vectors only; caller must generate matching GT",
+    )
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--max-base-points", type=int, default=0)
     parser.add_argument("--chunk-bytes", type=int, default=DEFAULT_CHUNK_BYTES)
@@ -143,17 +161,33 @@ def main():
     query_count, query_dimension = inspect_vectors(args.query, query_format)
     if dimension != query_dimension:
         parser.error("base/query dimension mismatch")
-    base_count = min(base_count, args.max_base_points) if args.max_base_points else base_count
+    base_count = (
+        min(base_count, args.max_base_points) if args.max_base_points else base_count
+    )
     out = Path(args.out_dir)
     suffix = "u8bin" if FORMATS[base_format][0] == 1 else "fbin"
 
     # Validate small GT before spending hours on a large base conversion.
     if args.gt_ivecs:
-        convert_ground_truth(args.gt_ivecs, out / "gt.bin", query_count, base_count, args.chunk_bytes)
-    convert_vectors(args.query, out / ("query." + suffix), query_format, chunk_bytes=args.chunk_bytes)
-    convert_vectors(args.base, out / ("base." + suffix), base_format,
-                    args.max_base_points, args.chunk_bytes)
-    print(f"Converted {base_count} x {dimension} base and {query_count} queries to {suffix}: {out}")
+        convert_ground_truth(
+            args.gt_ivecs, out / "gt.bin", query_count, base_count, args.chunk_bytes
+        )
+    convert_vectors(
+        args.query,
+        out / ("query." + suffix),
+        query_format,
+        chunk_bytes=args.chunk_bytes,
+    )
+    convert_vectors(
+        args.base,
+        out / ("base." + suffix),
+        base_format,
+        args.max_base_points,
+        args.chunk_bytes,
+    )
+    print(
+        f"Converted {base_count} x {dimension} base and {query_count} queries to {suffix}: {out}"
+    )
 
 
 if __name__ == "__main__":

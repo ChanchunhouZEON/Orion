@@ -17,7 +17,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
 BIN="${BIN:-$(binary_path benchmark)}"
 
-
 [[ -x "$BIN" ]] || build_binary benchmark
 
 for ds in sift glove25 glove100 gist; do
@@ -25,12 +24,12 @@ for ds in sift glove25 glove100 gist; do
 
   echo "═══ $ds : build-profile ═══"
   "$BIN" --base "$BASE" --query "$QRY" --groundtruth "$GT" \
-       --algorithms build-profile
+    --algorithms build-profile
   echo "DONE: $ds build-profile"
 
   echo "═══ $ds : memory-profile ═══"
   "$BIN" --base "$BASE" --query "$QRY" --groundtruth "$GT" \
-       --algorithms memory-profile
+    --algorithms memory-profile
   echo "DONE: $ds memory-profile"
 done
 

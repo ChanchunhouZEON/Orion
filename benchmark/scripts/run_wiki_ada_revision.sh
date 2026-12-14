@@ -13,11 +13,14 @@ export COOLDOWN_S="${COOLDOWN_S:-1}"
 export MAX_POINTS=0
 OUT_DIR="${OUT_DIR:-$ROOT/visualizations/wiki_ada_revision/$(date +%Y%m%d_%H%M%S)}"
 [[ "$OUT_DIR" = /* ]] || OUT_DIR="$ROOT/$OUT_DIR"
-[[ ! -e "$OUT_DIR" ]] || { echo "Use a new OUT_DIR: $OUT_DIR" >&2; exit 2; }
+[[ ! -e "$OUT_DIR" ]] || {
+  echo "Use a new OUT_DIR: $OUT_DIR" >&2
+  exit 2
+}
 mkdir -p "$OUT_DIR"
-git rev-parse HEAD > "$OUT_DIR/revision.txt"
-git status --short > "$OUT_DIR/worktree-status.txt"
-uname -a > "$OUT_DIR/host.txt"
+git rev-parse HEAD >"$OUT_DIR/revision.txt"
+git status --short >"$OUT_DIR/worktree-status.txt"
+uname -a >"$OUT_DIR/host.txt"
 
 if [[ ! -f data/wiki_ada_1M/manifest.json ]]; then
   "$PY" -u -B data/load_wiki_ada_1M.py --gt-backend faiss --threads 8 --num-shards 4 \
@@ -45,11 +48,11 @@ OUT_JSON="$OUT_DIR/three_engine.json" \
 # The control changes only the optional prefilter on the same exported graph.
 BIN="$(binary_path orion-sweep)"
 "$BIN" "$DATASET" --k 10 --threads 8 --prefilter none --print-config \
-  > "$OUT_DIR/prefilter-off.config.log" 2>&1
-for ((i=1; i<=NUM_RUNS; i++)); do
+  >"$OUT_DIR/prefilter-off.config.log" 2>&1
+for ((i = 1; i <= NUM_RUNS; i++)); do
   sleep "$COOLDOWN_S"
   "$BIN" "$DATASET" --k 10 --threads 8 --trials 1 --prefilter none \
-    > "$OUT_DIR/prefilter_off_$i.log" 2>&1
+    >"$OUT_DIR/prefilter_off_$i.log" 2>&1
 done
 "$PY" - "$OUT_DIR" "$NUM_RUNS" <<'PY'
 import json, sys

@@ -4,7 +4,7 @@
 name: Rust coverage
 on:
   push:
-    branches: [main, master, 'feature/**']
+    branches: [main, master, "feature/**"]
   pull_request:
   workflow_dispatch:
 
@@ -22,9 +22,9 @@ jobs:
     timeout-minutes: 30
     env:
       # Match the README measurement and exercise runtime SIMD selection.
-      RUSTFLAGS: ''
-      CARGO_ENCODED_RUSTFLAGS: ''
-      CARGO_INCREMENTAL: '0'
+      RUSTFLAGS: ""
+      CARGO_ENCODED_RUSTFLAGS: ""
+      CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust

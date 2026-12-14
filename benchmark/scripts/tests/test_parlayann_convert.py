@@ -22,16 +22,26 @@ class ConversionTests(unittest.TestCase):
         self.source, self.target = self.root / "source", self.root / "target"
 
     def test_byte_and_float_formats(self):
-        for kind, pack in (("bvecs", lambda row: bytes(row)),
-                           ("fvecs", lambda row: struct.pack("<3f", *row))):
+        for kind, pack in (
+            ("bvecs", lambda row: bytes(row)),
+            ("fvecs", lambda row: struct.pack("<3f", *row)),
+        ):
             rows = [(0, 1, 255), (2, 3, 4), (5, 6, 7)]
-            self.source.write_bytes(b"".join(struct.pack("<I", 3) + pack(row) for row in rows))
+            self.source.write_bytes(
+                b"".join(struct.pack("<I", 3) + pack(row) for row in rows)
+            )
             converter.convert_vectors(self.source, self.target, kind, chunk_bytes=7)
-            self.assertEqual(self.target.read_bytes(), struct.pack("<II", 3, 3) + b"".join(map(pack, rows)))
+            self.assertEqual(
+                self.target.read_bytes(),
+                struct.pack("<II", 3, 3) + b"".join(map(pack, rows)),
+            )
             binary = "u8bin" if kind == "bvecs" else "fbin"
             copy = self.root / "copy"
             converter.convert_vectors(self.target, copy, binary, limit=2, chunk_bytes=5)
-            self.assertEqual(copy.read_bytes(), struct.pack("<II", 2, 3) + b"".join(map(pack, rows[:2])))
+            self.assertEqual(
+                copy.read_bytes(),
+                struct.pack("<II", 2, 3) + b"".join(map(pack, rows[:2])),
+            )
 
     def test_bad_dimensions_preserve_previous_output(self):
         self.source.write_bytes(struct.pack("<I3BI3B", 3, 1, 2, 3, 4, 1, 2, 3))
@@ -50,7 +60,9 @@ class ConversionTests(unittest.TestCase):
     def test_gt_layout_and_subset_rejection(self):
         self.source.write_bytes(struct.pack("<6I", 2, 0, 1, 2, 1, 2))
         converter.convert_ground_truth(self.source, self.target, 2, 3, chunk_bytes=5)
-        self.assertEqual(self.target.read_bytes(), struct.pack("<6I", 2, 2, 0, 1, 1, 2) + bytes(16))
+        self.assertEqual(
+            self.target.read_bytes(), struct.pack("<6I", 2, 2, 0, 1, 1, 2) + bytes(16)
+        )
         with self.assertRaises(ValueError):
             converter.convert_ground_truth(self.source, self.target, 2, 2)
 

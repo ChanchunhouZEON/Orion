@@ -41,9 +41,7 @@ import statistics
 from pathlib import Path
 
 
-ORION_RE = re.compile(
-    r"\bL=\s*(\d+)\s+R@(\d+)=([0-9.]+)\s+QPS=(\d+)"
-)
+ORION_RE = re.compile(r"\bL=\s*(\d+)\s+R@(\d+)=([0-9.]+)\s+QPS=(\d+)")
 PA_RE = re.compile(
     r"^For\s+(\d+)@(\d+)\s+recall\s*=\s*([0-9.]+),\s*QPS\s*=\s*([0-9.eE+-]+)"
 )
@@ -75,7 +73,9 @@ def median_by_slot(runs: list[list[tuple[float, float]]]) -> list[tuple[float, f
     # Align by row index — each run is expected to produce the same sweep
     # schedule, so slot i has the same recall target.
     if not runs[0] or len({len(r) for r in runs}) != 1:
-        raise ValueError("Empty or incomplete sweep: runs must have identical row counts")
+        raise ValueError(
+            "Empty or incomplete sweep: runs must have identical row counts"
+        )
     n = len(runs[0])
     out = []
     for i in range(n):
@@ -101,8 +101,13 @@ def main():
         ap.error("num-runs and num-points must be positive")
     tmpdir = Path(args.tmpdir)
 
-    orion_runs = [parse_orion(tmpdir / f"orion_{i}.out", args.k) for i in range(1, args.num_runs + 1)]
-    pa_runs = [parse_pa(tmpdir / f"pa_{i}.out", args.k) for i in range(1, args.num_runs + 1)]
+    orion_runs = [
+        parse_orion(tmpdir / f"orion_{i}.out", args.k)
+        for i in range(1, args.num_runs + 1)
+    ]
+    pa_runs = [
+        parse_pa(tmpdir / f"pa_{i}.out", args.k) for i in range(1, args.num_runs + 1)
+    ]
 
     # DiskANN files are optional — older two-engine sweeps don't write them.
     diskann_paths = [tmpdir / f"diskann_{i}.out" for i in range(1, args.num_runs + 1)]
@@ -135,10 +140,16 @@ def main():
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2))
     print(f"Saved {args.out}")
-    print(f"  orion: {len(orion_med)} points, QPS range [{min(p[1] for p in orion_med):.0f}, {max(p[1] for p in orion_med):.0f}]")
+    print(
+        f"  orion: {len(orion_med)} points, QPS range [{min(p[1] for p in orion_med):.0f}, {max(p[1] for p in orion_med):.0f}]"
+    )
     if have_diskann:
-        print(f"  diskann: {len(diskann_med)} points, QPS range [{min(p[1] for p in diskann_med):.0f}, {max(p[1] for p in diskann_med):.0f}]")
-    print(f"  parlay: {len(pa_med)} points, QPS range [{min(p[1] for p in pa_med):.0f}, {max(p[1] for p in pa_med):.0f}]")
+        print(
+            f"  diskann: {len(diskann_med)} points, QPS range [{min(p[1] for p in diskann_med):.0f}, {max(p[1] for p in diskann_med):.0f}]"
+        )
+    print(
+        f"  parlay: {len(pa_med)} points, QPS range [{min(p[1] for p in pa_med):.0f}, {max(p[1] for p in pa_med):.0f}]"
+    )
 
 
 if __name__ == "__main__":

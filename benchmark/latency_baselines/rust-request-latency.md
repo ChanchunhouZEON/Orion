@@ -1,4 +1,5 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
+
 # Request latency
 
 `latency-sweep` is an unpublished benchmark executable. It calls the public
@@ -25,13 +26,13 @@ the experiment. An example explicit configuration (paths relative to this JSON):
     "threads": 8,
     "auto_pin": true,
     "cache_dir": "cache",
-    "graph": {"source": "parlayann", "staged_file": "graph.staged"}
+    "graph": { "source": "parlayann", "staged_file": "graph.staged" }
   },
   "k": 10,
   "beams": [32, 64, 128],
   "calibration_samples": 200,
   "calibration_l": 200,
-  "protocol": {"concurrency": [1, 8], "rounds": 3}
+  "protocol": { "concurrency": [1, 8], "rounds": 3 }
 }
 ```
 

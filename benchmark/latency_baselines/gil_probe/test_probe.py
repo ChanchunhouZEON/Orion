@@ -10,7 +10,7 @@ import _gilprobe as probe
 
 
 def decode(raw):
-    return list(struct.iter_unpack('=QQQQ', raw))
+    return list(struct.iter_unpack("=QQQQ", raw))
 
 
 class ProbeTests(unittest.TestCase):
@@ -20,9 +20,10 @@ class ProbeTests(unittest.TestCase):
     def test_disabled_capacity_overflow_and_restart(self):
         probe.begin(1)
         probe.end()
-        self.assertEqual(probe.finish(), (b'', 0))
+        self.assertEqual(probe.finish(), (b"", 0))
         for cap in (0, -1, 2000001):
-            with self.assertRaises(ValueError): probe.start(cap)
+            with self.assertRaises(ValueError):
+                probe.start(cap)
         probe.start(2)
         probe.begin(99)
         probe.end()
@@ -31,19 +32,20 @@ class ProbeTests(unittest.TestCase):
         raw, dropped = probe.finish()
         self.assertEqual([e[2] for e in decode(raw)], [13, 14])
         self.assertEqual(dropped, 2)
-        self.assertEqual(probe.finish(), (b'', 0))
+        self.assertEqual(probe.finish(), (b"", 0))
         probe.start(10)
         probe.start(20)
-        self.assertEqual(probe.finish(), (b'', 0))
+        self.assertEqual(probe.finish(), (b"", 0))
 
     def test_thread_local_order_and_gil_release(self):
         barrier = threading.Barrier(8)
+
         def worker(i):
             identity = probe.start(10000)
             try:
                 barrier.wait(timeout=10)
                 probe.begin(i + 1)
-                time.sleep(.005)
+                time.sleep(0.005)
                 probe.end()
             finally:
                 raw, lost = probe.finish()
@@ -59,12 +61,15 @@ class ProbeTests(unittest.TestCase):
             self.assertIn(1, codes)
             self.assertIn(6, codes)
             for e in tagged:
-                if e[2] == 6: self.assertEqual(e[3], identity)
-            self.assertFalse(any(e[1] not in (0, i+1) for e in events))
+                if e[2] == 6:
+                    self.assertEqual(e[3], identity)
+            self.assertFalse(any(e[1] not in (0, i + 1) for e in events))
             return identity
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             identities = list(pool.map(worker, range(8)))
         self.assertEqual(len(set(identities)), 8)
 
 
-if __name__ == '__main__': unittest.main()
+if __name__ == "__main__":
+    unittest.main()

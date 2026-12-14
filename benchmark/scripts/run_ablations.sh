@@ -34,7 +34,6 @@ DATASETS="${DATASETS:-sift gist glove25 glove100 msmarco_bert_1M}"
 # panel (e.g. when only the cascade-tier numbers need refreshing).
 ALGORITHMS="${ALGORITHMS:-ablation,cascade-ablation}"
 
-
 echo "── building benchmark binary ──"
 build_binary benchmark
 
@@ -42,7 +41,7 @@ build_binary benchmark
 # lets the orion graph + sidecars stay warm in page-cache across
 # the two ablations on the same dataset (only the orion graph is
 # shared though — DiskANN baseline still rebuilds per ablation run).
-IFS=',' read -ra ALG_LIST <<< "$ALGORITHMS"
+IFS=',' read -ra ALG_LIST <<<"$ALGORITHMS"
 for alg in "${ALG_LIST[@]}"; do
   for ds in $DATASETS; do
     paths_for "$ds"
@@ -55,17 +54,17 @@ done
 echo "── rendering panels ──"
 for alg in "${ALG_LIST[@]}"; do
   case "$alg" in
-    ablation)
-      for ds in $DATASETS; do
-        "$PY" visualizations/plot_ablation.py --dataset "$ds"
-      done
-      ;;
-    cascade-ablation)
-      for ds in $DATASETS; do
-        "$PY" visualizations/plot_cascade_ablation.py --dataset "$ds"
-      done
-      ;;
-    *) echo "[warn] no renderer wired for algorithm '$alg' — skipping plot" >&2 ;;
+  ablation)
+    for ds in $DATASETS; do
+      "$PY" visualizations/plot_ablation.py --dataset "$ds"
+    done
+    ;;
+  cascade-ablation)
+    for ds in $DATASETS; do
+      "$PY" visualizations/plot_cascade_ablation.py --dataset "$ds"
+    done
+    ;;
+  *) echo "[warn] no renderer wired for algorithm '$alg' — skipping plot" >&2 ;;
   esac
 done
 

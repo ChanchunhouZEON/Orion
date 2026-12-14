@@ -39,14 +39,16 @@ PA_QUANTIZE_BITS="${PA_QUANTIZE_BITS-$PA_BUILD_QBITS}"
 PA_VERBOSE="${PA_VERBOSE:-1}"
 PA_NORMALIZE="${PA_NORMALIZE:-${PA_NORMALIZE_FLAG:+1}}"
 
-
 # ParlayANN checkout. Defaults to the recommended sibling clone
 # (`../ParlayANN`); override on the command line for any other layout:
 #   PA_ROOT=/path/to/ParlayANN DATASET=glove100 bash $0
 resolve_parlay_root
 PA_OUT_DIR="$PA_ROOT/data/$PA_DIR_NAME"
 PA_VAMANA="$PA_ROOT/algorithms/vamana"
-[[ -x "$PA_VAMANA/neighbors" ]] || { echo "Build $PA_VAMANA/neighbors first" >&2; exit 2; }
+[[ -x "$PA_VAMANA/neighbors" ]] || {
+  echo "Build $PA_VAMANA/neighbors first" >&2
+  exit 2
+}
 # `LOCAL_PCT` is the top-X% partition cutoff (% of per-node degree)
 # fed to PA's `-local_pct`. Defaults to 60. Including it in the
 # stub keeps generated artifacts disambiguated when sweeping the
@@ -69,14 +71,14 @@ mkdir -p "$PA_OUT_DIR" "$GRAPH_OUT_DIR"
 
 echo "═══ Step 1/3: convert fvecs → fbin ($DATASET) ═══"
 CONVERT_ARGS=(
-    --base-fvecs "$BASE_FVECS"
-    --query-fvecs "$QUERY_FVECS"
-    --out-dir "$PA_OUT_DIR"
+  --base-fvecs "$BASE_FVECS"
+  --query-fvecs "$QUERY_FVECS"
+  --out-dir "$PA_OUT_DIR"
 )
 if [[ -n "$MAX_POINTS" && "$MAX_POINTS" != 0 ]]; then
-    CONVERT_ARGS+=(--max-base-points "$MAX_POINTS" --skip-groundtruth)
+  CONVERT_ARGS+=(--max-base-points "$MAX_POINTS" --skip-groundtruth)
 else
-    CONVERT_ARGS+=(--gt-ivecs "$GT_IVECS")
+  CONVERT_ARGS+=(--gt-ivecs "$GT_IVECS")
 fi
 "$PY" "$ROOT/benchmark/scripts/parlayann_convert.py" "${CONVERT_ARGS[@]}"
 
@@ -84,17 +86,17 @@ fi
 # the original larger set — invalid against our smaller base. Recompute
 # brute-force to get correct top-k against the truncated base.
 if [[ -n "$MAX_POINTS" && "$MAX_POINTS" != 0 ]]; then
-    GT_METRIC=l2
-    if [[ "$PA_DIST_FUNC" = mips ]]; then GT_METRIC=ip; fi
-    if [[ "${PA_NORMALIZE:-0}" = 1 ]]; then GT_METRIC=cos; fi
-    echo "═══ Step 2/3: brute-force recompute gt against truncated base ═══"
-    "$PY" "$ROOT/benchmark/scripts/compute_gt_brute.py" \
-        --base-fbin "$PA_OUT_DIR/base.fbin" \
-        --query-fbin "$PA_OUT_DIR/query.fbin" \
-        --out "$PA_OUT_DIR/gt.bin" \
-        --metric "$GT_METRIC" -k 100
+  GT_METRIC=l2
+  if [[ "$PA_DIST_FUNC" = mips ]]; then GT_METRIC=ip; fi
+  if [[ "${PA_NORMALIZE:-0}" = 1 ]]; then GT_METRIC=cos; fi
+  echo "═══ Step 2/3: brute-force recompute gt against truncated base ═══"
+  "$PY" "$ROOT/benchmark/scripts/compute_gt_brute.py" \
+    --base-fbin "$PA_OUT_DIR/base.fbin" \
+    --query-fbin "$PA_OUT_DIR/query.fbin" \
+    --out "$PA_OUT_DIR/gt.bin" \
+    --metric "$GT_METRIC" -k 100
 else
-    echo "═══ Step 2/3: gt passed through from original .ivecs ═══"
+  echo "═══ Step 2/3: gt passed through from original .ivecs ═══"
 fi
 
 PA_NUM_PASSES="${PA_NUM_PASSES:-1}"
@@ -103,33 +105,33 @@ PA_NUM_PASSES="${PA_NUM_PASSES:-1}"
 # orion config reads pre-normalized fvecs.
 PA_NORMALIZE_FLAG=()
 if [ "${PA_NORMALIZE:-0}" = "1" ]; then
-    PA_NORMALIZE_FLAG=(-normalize)
+  PA_NORMALIZE_FLAG=(-normalize)
 fi
 # `PA_QUANTIZE_BITS=N` adds `-quantize_bits N` (PA's u8/u16 quantized
 # rerank sidecar). Empty = omit. Mirrors PA's published per-dataset
 # recipe (e.g. SIFT uses `-quantize_bits 8`).
 PA_QUANTIZE_FLAG=()
 if [ -n "${PA_QUANTIZE_BITS:-}" ]; then
-    PA_QUANTIZE_FLAG=(-quantize_bits "$PA_QUANTIZE_BITS")
+  PA_QUANTIZE_FLAG=(-quantize_bits "$PA_QUANTIZE_BITS")
 fi
 PA_VERBOSE_FLAG=()
 if [ "${PA_VERBOSE:-0}" = "1" ]; then
-    PA_VERBOSE_FLAG=(-verbose)
+  PA_VERBOSE_FLAG=(-verbose)
 fi
 
 echo "═══ Step 3/3: ParlayANN build → $ORION_OUT  (R=$PA_R L=$PA_L α=$PA_ALPHA passes=$PA_NUM_PASSES normalize=${PA_NORMALIZE:-0} qbits=${PA_QUANTIZE_BITS:-none} ex=$MAX_EXTRA pct=$LOCAL_PCT) ═══"
 echo "                                graph → $GRAPH_OUT (for PA's own search re-runs)"
 (cd "$PA_VAMANA" && PARLAY_NUM_THREADS=8 ./neighbors \
-    -R "$PA_R" -L "$PA_L" -alpha "$PA_ALPHA" -num_passes "$PA_NUM_PASSES" \
-    -data_type float -dist_func "$PA_DIST_FUNC" ${PA_NORMALIZE_FLAG[@]+"${PA_NORMALIZE_FLAG[@]}"} -file_type bin \
-    ${PA_QUANTIZE_FLAG[@]+"${PA_QUANTIZE_FLAG[@]}"} ${PA_VERBOSE_FLAG[@]+"${PA_VERBOSE_FLAG[@]}"} \
-    -max_extra "$MAX_EXTRA" -local_pct "$LOCAL_PCT" \
-    -base_path "$PA_OUT_DIR/base.fbin" \
-    -query_path "$PA_OUT_DIR/query.fbin" \
-    -gt_path "$PA_OUT_DIR/gt.bin" \
-    -res_path "/tmp/parlayann_${DATASET}_prep.csv" \
-    -graph_outfile "$GRAPH_OUT" \
-    -staged_outfile "$ORION_OUT" 2>&1 | tail -20)
+  -R "$PA_R" -L "$PA_L" -alpha "$PA_ALPHA" -num_passes "$PA_NUM_PASSES" \
+  -data_type float -dist_func "$PA_DIST_FUNC" ${PA_NORMALIZE_FLAG[@]+"${PA_NORMALIZE_FLAG[@]}"} -file_type bin \
+  ${PA_QUANTIZE_FLAG[@]+"${PA_QUANTIZE_FLAG[@]}"} ${PA_VERBOSE_FLAG[@]+"${PA_VERBOSE_FLAG[@]}"} \
+  -max_extra "$MAX_EXTRA" -local_pct "$LOCAL_PCT" \
+  -base_path "$PA_OUT_DIR/base.fbin" \
+  -query_path "$PA_OUT_DIR/query.fbin" \
+  -gt_path "$PA_OUT_DIR/gt.bin" \
+  -res_path "/tmp/parlayann_${DATASET}_prep.csv" \
+  -graph_outfile "$GRAPH_OUT" \
+  -staged_outfile "$ORION_OUT" 2>&1 | tail -20)
 
 echo
 echo "Done. Artifacts in $PA_OUT_DIR:"

@@ -79,3 +79,6 @@ rust-analyzer.toml
 cache/
 
 .DS_Store
+
+# Machine-local CI scripts, hooks and validation artifacts.
+/ci/

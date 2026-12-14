@@ -6,7 +6,7 @@ description: Install the toolchain declared by rust-toolchain.toml.
 inputs:
   targets:
     description: Optional extra compilation target
-    default: ''
+    default: ""
 runs:
   using: composite
   steps:

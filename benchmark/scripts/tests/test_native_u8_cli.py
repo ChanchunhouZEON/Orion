@@ -23,19 +23,47 @@ class NativeByteCliTests(unittest.TestCase):
         records = [struct.pack("<I", 128) + row for row in rows]
         (self.root / "base.bvecs").write_bytes(b"".join(records))
         (self.root / "query.bvecs").write_bytes(b"".join(records[:4]))
-        (self.root / "gt.ivecs").write_bytes(b"".join(struct.pack("<II", 1, i) for i in range(4)))
+        (self.root / "gt.ivecs").write_bytes(
+            b"".join(struct.pack("<II", 1, i) for i in range(4))
+        )
         with (self.root / "graph.staged").open("wb") as graph:
             graph.write(struct.pack("<6I", 0x53544147, 3, 16, 15, 0, 0))
             for i in range(16):
-                graph.write(struct.pack("<18I", 15, 0, 0, *(j for j in range(16) if j != i)))
-        self.options = ["--base", self.root / "base.bvecs", "--query", self.root / "query.bvecs",
-                        "--groundtruth", self.root / "gt.ivecs", "--staged-file", self.root / "graph.staged",
-                        "--cache-dir", self.root / "cache", "--graph-degree", 15, "--max-extra", 0,
-                        "--k", 1, "--search-list-sizes", 16, "--threads", 2, "--trials", 1]
+                graph.write(
+                    struct.pack("<18I", 15, 0, 0, *(j for j in range(16) if j != i))
+                )
+        self.options = [
+            "--base",
+            self.root / "base.bvecs",
+            "--query",
+            self.root / "query.bvecs",
+            "--groundtruth",
+            self.root / "gt.ivecs",
+            "--staged-file",
+            self.root / "graph.staged",
+            "--cache-dir",
+            self.root / "cache",
+            "--graph-degree",
+            15,
+            "--max-extra",
+            0,
+            "--k",
+            1,
+            "--search-list-sizes",
+            16,
+            "--threads",
+            2,
+            "--trials",
+            1,
+        ]
 
     def run_cli(self, dataset, *extra, success=True):
-        result = subprocess.run([str(Path(BINARY).resolve()), dataset, *map(str, self.options), *extra],
-                                text=True, capture_output=True, timeout=90)
+        result = subprocess.run(
+            [str(Path(BINARY).resolve()), dataset, *map(str, self.options), *extra],
+            text=True,
+            capture_output=True,
+            timeout=90,
+        )
         if success:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         else:
@@ -46,8 +74,12 @@ class NativeByteCliTests(unittest.TestCase):
         for name in ("base.bvecs", "query.bvecs"):
             path = self.root / name
             original = path.read_bytes()
-            path.write_bytes(b"".join(struct.pack("<I", 31) + original[i + 4:i + 35]
-                                      for i in range(0, len(original), 132)))
+            path.write_bytes(
+                b"".join(
+                    struct.pack("<I", 31) + original[i + 4 : i + 35]
+                    for i in range(0, len(original), 132)
+                )
+            )
         for storage in ("u8", "f32"):
             flags = ["--dimension", "31", "--vector-storage", storage]
             if storage == "f32":
@@ -78,8 +110,15 @@ class NativeByteCliTests(unittest.TestCase):
         self.assertEqual(list((self.root / "cache").glob("*.qds*")), [])
 
     def test_explicit_f32_cascade_still_runs(self):
-        result = self.run_cli("sift10m", "--vector-storage", "f32",
-                              "--admission", "l2-u8", "--rerank", "f32")
+        result = self.run_cli(
+            "sift10m",
+            "--vector-storage",
+            "f32",
+            "--admission",
+            "l2-u8",
+            "--rerank",
+            "f32",
+        )
         log = result.stdout + result.stderr
         self.assertIn('"admission": "L2U8"', log)
         self.assertIn('"vector_storage": "f32"', log)

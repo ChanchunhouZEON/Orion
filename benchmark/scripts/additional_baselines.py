@@ -17,11 +17,19 @@ import time
 import numpy as np
 
 from benchmark_support import read_fvecs, read_ivecs, recall_at_k, ROOT
-from benchmark_support import BASELINE_DATASETS, dataset_paths, evaluation_ground_truth, binary_path
+from benchmark_support import (
+    BASELINE_DATASETS,
+    dataset_paths,
+    evaluation_ground_truth,
+    binary_path,
+)
 
 
-def run_faiss_ivf_flat(base, queries, gt, k, nprobe_list, nlist=100, num_threads=8, trials=5, metric="l2"):
+def run_faiss_ivf_flat(
+    base, queries, gt, k, nprobe_list, nlist=100, num_threads=8, trials=5, metric="l2"
+):
     import faiss
+
     faiss.omp_set_num_threads(num_threads)
     dim = base.shape[1]
     n = base.shape[0]
@@ -54,8 +62,21 @@ def run_faiss_ivf_flat(base, queries, gt, k, nprobe_list, nlist=100, num_threads
 
     return results, build_time
 
-def run_faiss_ivf_pq(base, queries, gt, k, nprobe_list, nlist=100, m_pq=16, num_threads=8, trials=5, metric="l2"):
+
+def run_faiss_ivf_pq(
+    base,
+    queries,
+    gt,
+    k,
+    nprobe_list,
+    nlist=100,
+    m_pq=16,
+    num_threads=8,
+    trials=5,
+    metric="l2",
+):
     import faiss
+
     faiss.omp_set_num_threads(num_threads)
     dim = base.shape[1]
     n = base.shape[0]
@@ -86,8 +107,20 @@ def run_faiss_ivf_pq(base, queries, gt, k, nprobe_list, nlist=100, m_pq=16, num_
 
     return results, build_time
 
-def run_annoy(base, queries, gt, k, search_k_list, n_trees=50, num_threads=8, trials=5, metric="l2"):
+
+def run_annoy(
+    base,
+    queries,
+    gt,
+    k,
+    search_k_list,
+    n_trees=50,
+    num_threads=8,
+    trials=5,
+    metric="l2",
+):
     from annoy import AnnoyIndex
+
     dim = base.shape[1]
     n = base.shape[0]
 
@@ -134,13 +167,20 @@ def main():
     args = parser.parse_args()
     os.chdir(ROOT)
     if min(args.k, args.threads, args.trials) <= 0 or args.max_points < 0:
-        parser.error("k, threads and trials must be positive; max-points must be nonnegative")
+        parser.error(
+            "k, threads and trials must be positive; max-points must be nonnegative"
+        )
 
     # Cap every BLAS/OpenMP runtime to args.threads before lazy imports.
     # See dbms_baselines.py main() for rationale.
     t = str(args.threads)
-    for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-              "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    for k in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "RAYON_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    ):
         os.environ[k] = t
 
     paths = dataset_paths(args.dataset)
@@ -160,6 +200,7 @@ def main():
 
     if paths["metric"] == "cos":
         from dbms_baselines import faiss_vectors
+
         base = faiss_vectors(base, "cos")
         queries = faiss_vectors(queries, "cos")
 
@@ -169,8 +210,13 @@ def main():
         with open(out_path) as f:
             output = json.load(f)
     else:
-        output = {"dataset": args.dataset, "dimension": dim, "num_points": n,
-                  "threads": args.threads, "k": args.k}
+        output = {
+            "dataset": args.dataset,
+            "dimension": dim,
+            "num_points": n,
+            "threads": args.threads,
+            "k": args.k,
+        }
 
     # ── FAISS IVF-Flat ──
     nlist = max(1, min(256, n // 40))
@@ -178,21 +224,49 @@ def main():
     nprobe_list = [p for p in nprobe_list if p <= nlist]
     print("── FAISS IVF-Flat ──")
     ivf_flat_data, ivf_flat_build = run_faiss_ivf_flat(
-        base, queries, gt, args.k, nprobe_list, nlist, args.threads, args.trials, metric=paths["metric"])
+        base,
+        queries,
+        gt,
+        args.k,
+        nprobe_list,
+        nlist,
+        args.threads,
+        args.trials,
+        metric=paths["metric"],
+    )
     output["faiss_ivf_flat"] = ivf_flat_data
 
     # ── FAISS IVF-PQ ──
     m_pq = max(m for m in range(1, max(1, dim // 8) + 1) if dim % m == 0)
     print(f"\n── FAISS IVF-PQ (m={m_pq}) ──")
     ivf_pq_data, ivf_pq_build = run_faiss_ivf_pq(
-        base, queries, gt, args.k, nprobe_list, nlist, m_pq, args.threads, args.trials, metric=paths["metric"])
+        base,
+        queries,
+        gt,
+        args.k,
+        nprobe_list,
+        nlist,
+        m_pq,
+        args.threads,
+        args.trials,
+        metric=paths["metric"],
+    )
     output["faiss_ivf_pq"] = ivf_pq_data
 
     # ── Annoy ──
     search_k_list = [100, 200, 500, 1000, 2000, 5000, 10000, 20000]
     print("\n── Annoy ──")
     annoy_data, annoy_build = run_annoy(
-        base, queries, gt, args.k, search_k_list, n_trees=50, num_threads=args.threads, trials=args.trials, metric=paths["metric"])
+        base,
+        queries,
+        gt,
+        args.k,
+        search_k_list,
+        n_trees=50,
+        num_threads=args.threads,
+        trials=args.trials,
+        metric=paths["metric"],
+    )
     output["annoy"] = annoy_data
 
     # Save build times
@@ -202,9 +276,10 @@ def main():
     output["build_time"]["faiss_ivf_pq"] = round(ivf_pq_build, 3)
     output["build_time"]["annoy"] = round(annoy_build, 3)
 
-    with open(out_path, 'w') as f:
+    with open(out_path, "w") as f:
         json.dump(output, f, indent=2)
     print(f"\nSaved {out_path}")
+
 
 if __name__ == "__main__":
     main()

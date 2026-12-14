@@ -43,5 +43,9 @@ for key in ("base", "query", "groundtruth"):
         sys.exit("Benchmark requires a single file path for " + key)
     print(value)
 ') || return
-  { IFS= read -r BASE; IFS= read -r QRY; IFS= read -r GT; } <<< "$paths"
+  {
+    IFS= read -r BASE
+    IFS= read -r QRY
+    IFS= read -r GT
+  } <<<"$paths"
 }

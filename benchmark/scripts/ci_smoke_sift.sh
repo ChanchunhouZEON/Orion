@@ -45,68 +45,68 @@ ulimit -c 0 2>/dev/null || true
 exec 2>&1
 
 # Tunables for the smoke phase.
-SMOKE_POINTS="${SMOKE_POINTS:-10000}"        # base subsample
-SMOKE_QUERIES="${SMOKE_QUERIES:-100}"        # query subsample
-SMOKE_LS="${SMOKE_LS:-32,64,128}"            # search list sweep
+SMOKE_POINTS="${SMOKE_POINTS:-10000}" # base subsample
+SMOKE_QUERIES="${SMOKE_QUERIES:-100}" # query subsample
+SMOKE_LS="${SMOKE_LS:-32,64,128}"     # search list sweep
 
 # Friendly banner.
 banner() {
-    printf '\n──── %s ────\n' "$*"
+  printf '\n──── %s ────\n' "$*"
 }
 
 cpu_info() {
-    banner "CPU / kernel info"
-    grep -m1 "model name" /proc/cpuinfo || true
-    head -1 /proc/cpuinfo
-    grep -m1 "^flags" /proc/cpuinfo | tr ' ' '\n' | grep -E '^(avx|sse|fma)' | sort -u || true
-    uname -srm
+  banner "CPU / kernel info"
+  grep -m1 "model name" /proc/cpuinfo || true
+  head -1 /proc/cpuinfo
+  grep -m1 "^flags" /proc/cpuinfo | tr ' ' '\n' | grep -E '^(avx|sse|fma)' | sort -u || true
+  uname -srm
 }
 
 phase_vector_check() {
-    banner "Phase 1: cargo check -p orion-ann-vector (x86_64 fallback paths)"
-    time cargo check -p orion-ann-vector --release
+  banner "Phase 1: cargo check -p orion-ann-vector (x86_64 fallback paths)"
+  time cargo check -p orion-ann-vector --release
 }
 
 phase_vector_check_no_default_runtime_detect() {
-    # The x86_64 distance.rs uses `is_x86_feature_detected!` to
-    # pick AVX2 vs scalar at runtime — verify the scalar arm
-    # itself type-checks with feature-gated `--no-default-features`.
-    banner "Phase 2: cargo check -p orion-ann-vector --no-default-features"
-    time cargo check -p orion-ann-vector --release --no-default-features
+  # The x86_64 distance.rs uses `is_x86_feature_detected!` to
+  # pick AVX2 vs scalar at runtime — verify the scalar arm
+  # itself type-checks with feature-gated `--no-default-features`.
+  banner "Phase 2: cargo check -p orion-ann-vector --no-default-features"
+  time cargo check -p orion-ann-vector --release --no-default-features
 }
 
 phase_orion_check() {
-    banner "Phase 3: cargo check -p orion-ann (quantized codecs)"
-    time cargo check -p orion-ann --release
+  banner "Phase 3: cargo check -p orion-ann (quantized codecs)"
+  time cargo check -p orion-ann --release
 }
 
 phase_diskann_check() {
-    # Confirms our `cblas` feature gate works — the default build
-    # path should compile without OpenBLAS / cblas crates.
-    banner "Phase 4: cargo check -p orion-ann-diskann (no-cblas default)"
-    time cargo check -p orion-ann-diskann --release
+  # Confirms our `cblas` feature gate works — the default build
+  # path should compile without OpenBLAS / cblas crates.
+  banner "Phase 4: cargo check -p orion-ann-diskann (no-cblas default)"
+  time cargo check -p orion-ann-diskann --release
 }
 
 phase_build_benchmark() {
-    banner "Phase 5: cargo build --manifest-path benchmark/Cargo.toml --release --bin benchmark"
-    local target_dir="${BUILD_DIR:-${CARGO_TARGET_DIR:-$ROOT/target}}"
-    time cargo build --locked --release --target-dir "$target_dir" -p orion-ann-cli --bin orion
-    time cargo build --locked --release --manifest-path benchmark/Cargo.toml --target-dir "$target_dir" --bins
-    # Verify the produced ELF is actually x86_64.
-    file "$(binary_path benchmark)" "$(binary_path orion)" "$(binary_path orion-sweep)"
+  banner "Phase 5: cargo build --manifest-path benchmark/Cargo.toml --release --bin benchmark"
+  local target_dir="${BUILD_DIR:-${CARGO_TARGET_DIR:-$ROOT/target}}"
+  time cargo build --locked --release --target-dir "$target_dir" -p orion-ann-cli --bin orion
+  time cargo build --locked --release --manifest-path benchmark/Cargo.toml --target-dir "$target_dir" --bins
+  # Verify the produced ELF is actually x86_64.
+  file "$(binary_path benchmark)" "$(binary_path orion)" "$(binary_path orion-sweep)"
 }
 
 phase_sift_smoke_note() {
-    banner "Phase 6: SIFT smoke run — SKIPPED on QEMU"
-    printf 'QEMU TCG cannot run the produced binary reliably:\n'
-    printf '  * qemu64 default CPU lacks AVX2/FMA → SIGILL on rustc-emitted prelude\n'
-    printf '  * QEMU_CPU=max emulates AVX-512 but at ~1000x slowdown → unusable\n'
-    printf '\n'
-    printf 'Real x86_64 runtime validation runs on feature-checked GH Actions hosts via\n'
-    printf '.github/workflows/ci.yml (SIMD regressions + Python/CLI parity).\n'
-    printf '\n'
-    printf 'The cross-compile success of phases 1-5 means: any cfg-gate bug or\n'
-    printf 'missing trait impl on the x86_64 path would have shown up here.\n'
+  banner "Phase 6: SIFT smoke run — SKIPPED on QEMU"
+  printf 'QEMU TCG cannot run the produced binary reliably:\n'
+  printf '  * qemu64 default CPU lacks AVX2/FMA → SIGILL on rustc-emitted prelude\n'
+  printf '  * QEMU_CPU=max emulates AVX-512 but at ~1000x slowdown → unusable\n'
+  printf '\n'
+  printf 'Real x86_64 runtime validation runs on feature-checked GH Actions hosts via\n'
+  printf '.github/workflows/ci.yml (SIMD regressions + Python/CLI parity).\n'
+  printf '\n'
+  printf 'The cross-compile success of phases 1-5 means: any cfg-gate bug or\n'
+  printf 'missing trait impl on the x86_64 path would have shown up here.\n'
 }
 
 cpu_info

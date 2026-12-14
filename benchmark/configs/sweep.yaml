@@ -42,9 +42,9 @@ defaults:
       base_l: 48
       diagnostic_l: 100
     profiles:
-      ablation: {trials: 5}
-      single: {trials: 5}
-      profiling: {trials: 30}
+      ablation: { trials: 5 }
+      single: { trials: 5 }
+      profiling: { trials: 30 }
     # Rows are selected by k; each experiment keeps its own sampling density.
     # Unknown k requires a new row or an explicit --search-list-sizes override.
     # Both entry points accept --k, --search-list-sizes, --threads, --trials.
@@ -52,14 +52,104 @@ defaults:
     # CLI overrides > profile defaults > sweep defaults.
     schedules_by_k:
       10:
-        sweep: [16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 90, 100, 114, 128, 144, 160, 180, 200, 224, 256, 288, 320, 384, 448, 512, 640, 768, 1024]
+        sweep:
+          [
+            16,
+            18,
+            20,
+            22,
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            72,
+            80,
+            90,
+            100,
+            114,
+            128,
+            144,
+            160,
+            180,
+            200,
+            224,
+            256,
+            288,
+            320,
+            384,
+            448,
+            512,
+            640,
+            768,
+            1024,
+          ]
         ablation: [16, 20, 24, 32, 40, 48, 56, 64, 80, 100, 128, 160, 200, 256]
-        ads: [16, 20, 24, 32, 40, 48, 56, 64, 80, 100, 128, 160, 200, 256, 512, 768, 1024]
+        ads:
+          [
+            16,
+            20,
+            24,
+            32,
+            40,
+            48,
+            56,
+            64,
+            80,
+            100,
+            128,
+            160,
+            200,
+            256,
+            512,
+            768,
+            1024,
+          ]
         diagnostic: [48, 100, 200]
         single: [48]
       100:
-        sweep: [100, 112, 128, 144, 160, 180, 200, 224, 256, 288, 320, 384, 448, 512, 640, 768, 1024, 1536, 2048]
-        ablation: &k100_sparse [100, 128, 160, 200, 256, 384, 512, 768, 1024, 1536, 2048]
+        sweep:
+          [
+            100,
+            112,
+            128,
+            144,
+            160,
+            180,
+            200,
+            224,
+            256,
+            288,
+            320,
+            384,
+            448,
+            512,
+            640,
+            768,
+            1024,
+            1536,
+            2048,
+          ]
+        ablation:
+          &k100_sparse [
+            100,
+            128,
+            160,
+            200,
+            256,
+            384,
+            512,
+            768,
+            1024,
+            1536,
+            2048,
+          ]
         ads: *k100_sparse
         diagnostic: [128, 256, 512]
         single: [200]
@@ -163,8 +253,8 @@ datasets:
     dimension: 128
     metric: l2
     paths:
-      base:        "data/sift/sift_base.fvecs"
-      query:       "data/sift/sift_query.fvecs"
+      base: "data/sift/sift_base.fvecs"
+      query: "data/sift/sift_query.fvecs"
       groundtruth: "data/sift/sift_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -189,8 +279,8 @@ datasets:
       # Pre-normalized fvecs — cosine on normalized ≡ L2 on unit
       # vectors, so the graph built under L2 is the same shape PA
       # would build in angular mode.
-      base:        "data/glove25_norm/glove-25-angular_base.fvecs"
-      query:       "data/glove25_norm/glove-25-angular_query.fvecs"
+      base: "data/glove25_norm/glove-25-angular_base.fvecs"
+      query: "data/glove25_norm/glove-25-angular_query.fvecs"
       groundtruth: "data/glove25_norm/glove-25-angular_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -211,8 +301,8 @@ datasets:
     dimension: 100
     metric: inner-product
     paths:
-      base:        "data/glove100_norm/glove-100-angular_base.fvecs"
-      query:       "data/glove100_norm/glove-100-angular_query.fvecs"
+      base: "data/glove100_norm/glove-100-angular_base.fvecs"
+      query: "data/glove100_norm/glove-100-angular_query.fvecs"
       groundtruth: "data/glove100_norm/glove-100-angular_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -235,8 +325,8 @@ datasets:
     dimension: 960
     metric: l2
     paths:
-      base:        "data/gist/gist_base.fvecs"
-      query:       "data/gist/gist_query.fvecs"
+      base: "data/gist/gist_base.fvecs"
+      query: "data/gist/gist_query.fvecs"
       groundtruth: "data/gist/gist_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -267,8 +357,8 @@ datasets:
       # Yandex Deep10M — first 10M of Deep1B, native D=96 zero-padded
       # to D=128 by `convert_fbin.py --pad-to-dim 128` so the f32 rerank
       # stride lands on a 32-byte SIMD boundary (D=100 would overrun).
-      base:        "data/deep10m/deep10m_base.fvecs"
-      query:       "data/deep10m/deep10m_query.fvecs"
+      base: "data/deep10m/deep10m_base.fvecs"
+      query: "data/deep10m/deep10m_query.fvecs"
       groundtruth: "data/deep10m/deep10m_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -292,8 +382,8 @@ datasets:
     dimension: 784
     metric: l2
     paths:
-      base:        "data/fashion-mnist/fashion-mnist-784-euclidean_base.fvecs"
-      query:       "data/fashion-mnist/fashion-mnist-784-euclidean_query.fvecs"
+      base: "data/fashion-mnist/fashion-mnist-784-euclidean_base.fvecs"
+      query: "data/fashion-mnist/fashion-mnist-784-euclidean_query.fvecs"
       groundtruth: "data/fashion-mnist/fashion-mnist-784-euclidean_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -322,8 +412,8 @@ datasets:
       # sentence-transformers/msmarco-bert-base-dot-v5 (D=768, raw dot
       # product). Vectors produced by `data/embed_msmarco_bert.py` —
       # NOT pre-normalised; GT is brute-force MIPS on raw f32.
-      base:        "data/msmarco_bert_1M/msmarco_bert_1M_base.fvecs"
-      query:       "data/msmarco_bert_1M/msmarco_bert_1M_query.fvecs"
+      base: "data/msmarco_bert_1M/msmarco_bert_1M_base.fvecs"
+      query: "data/msmarco_bert_1M/msmarco_bert_1M_query.fvecs"
       groundtruth: "data/msmarco_bert_1M/msmarco_bert_1M_groundtruth.ivecs"
     base_graph:
       source: auto
@@ -353,8 +443,8 @@ datasets:
       # sourced from `nlpkevinl/wikipedia_openai_embeddings` via
       # `data/load_wiki_ada_1M.py`. ada-002 outputs are unit-norm so
       # MIPS == cosine ranking natively.
-      base:        "data/wiki_ada_1M/wiki_ada_1M_base.fvecs"
-      query:       "data/wiki_ada_1M/wiki_ada_1M_query.fvecs"
+      base: "data/wiki_ada_1M/wiki_ada_1M_base.fvecs"
+      query: "data/wiki_ada_1M/wiki_ada_1M_query.fvecs"
       groundtruth: "data/wiki_ada_1M/wiki_ada_1M_groundtruth.ivecs"
     base_graph:
       source: auto

@@ -24,6 +24,7 @@ def read_fbin(path):
     """Map validated little-endian fbin input without copying the whole base."""
     from pathlib import Path
     import struct
+
     with open(path, "rb") as stream:
         header = stream.read(8)
     if len(header) != 8:
@@ -40,8 +41,9 @@ def main():
     ap.add_argument("--query-fbin", required=True)
     ap.add_argument("--out", required=True, help="Output gt.bin path")
     ap.add_argument("-k", type=int, default=100)
-    ap.add_argument("--chunk", type=int, default=8192,
-                    help="Base rows per distance-matrix chunk")
+    ap.add_argument(
+        "--chunk", type=int, default=8192, help="Base rows per distance-matrix chunk"
+    )
     ap.add_argument("--metric", choices=("l2", "ip", "cos"), default="l2")
     args = ap.parse_args()
 

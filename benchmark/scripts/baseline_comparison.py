@@ -28,12 +28,20 @@ import time
 import numpy as np
 
 from benchmark_support import read_fvecs, read_ivecs, recall_at_k, ROOT
-from benchmark_support import BASELINE_DATASETS, dataset_paths, evaluation_ground_truth, binary_path
+from benchmark_support import (
+    BASELINE_DATASETS,
+    dataset_paths,
+    evaluation_ground_truth,
+    binary_path,
+)
 
 
-def run_hnswlib(base, queries, k, search_list_sizes, num_threads=8, trials=5, space="l2"):
+def run_hnswlib(
+    base, queries, k, search_list_sizes, num_threads=8, trials=5, space="l2"
+):
     """Run hnswlib benchmark, return list of (recall, qps) at each ef."""
     import hnswlib
+
     dim = base.shape[1]
     n = base.shape[0]
 
@@ -63,6 +71,7 @@ def run_hnswlib(base, queries, k, search_list_sizes, num_threads=8, trials=5, sp
 
     return results, build_time
 
+
 def run_rust_sweep(dataset, trials):
     """Refresh the same three-engine artifact consumed by --no-rust.
 
@@ -70,41 +79,64 @@ def run_rust_sweep(dataset, trials):
     Route through the maintained wrapper instead of reading stale legacy JSON.
     """
     env = dict(os.environ, DATASET=dataset, NUM_RUNS=str(trials), MAX_POINTS="0")
-    subprocess.run(["bash", str(ROOT / "benchmark/scripts/sweep_orion_vs_diskann_vs_parlayann.sh")],
-                   cwd=ROOT, env=env, check=True)
+    subprocess.run(
+        [
+            "bash",
+            str(ROOT / "benchmark/scripts/sweep_orion_vs_diskann_vs_parlayann.sh"),
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+    )
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", default="sift", choices=BASELINE_DATASETS)
-    parser.add_argument("--max-points", type=int, default=0,
-                        help="0 = use the full dataset (no GT recomputation).")
+    parser.add_argument(
+        "--max-points",
+        type=int,
+        default=0,
+        help="0 = use the full dataset (no GT recomputation).",
+    )
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument(
-        "--no-rust", action="store_true",
-        help=("Skip refreshing the three-engine comparison and read the "
-              "DiskANN / Orion series from "
-              "`visualizations/sweep_orion_vs_parlayann_<ds>.json` "
-              "(produced by `sweep_orion_vs_diskann_vs_parlayann.sh`). "
-              "Use this when the head-to-head sweep is already current."),
+        "--no-rust",
+        action="store_true",
+        help=(
+            "Skip refreshing the three-engine comparison and read the "
+            "DiskANN / Orion series from "
+            "`visualizations/sweep_orion_vs_parlayann_<ds>.json` "
+            "(produced by `sweep_orion_vs_diskann_vs_parlayann.sh`). "
+            "Use this when the head-to-head sweep is already current."
+        ),
     )
     args = parser.parse_args()
     os.chdir(ROOT)
     if min(args.k, args.threads, args.trials) <= 0 or args.max_points < 0:
-        parser.error("k, threads and trials must be positive; max-points must be nonnegative")
+        parser.error(
+            "k, threads and trials must be positive; max-points must be nonnegative"
+        )
 
     if args.k != 10 or args.threads != 8 or args.max_points != 0:
-        parser.error("The three-engine panel requires full presets, k=10 and threads=8; "
-                     "use dbms_baselines.py for independent subset/k/thread experiments")
+        parser.error(
+            "The three-engine panel requires full presets, k=10 and threads=8; "
+            "use dbms_baselines.py for independent subset/k/thread experiments"
+        )
 
     # Cap every BLAS/OpenMP runtime to args.threads before lazy imports.
     # hnswlib already obeys set_num_threads, but the loaded numpy /
     # scipy stack may otherwise grab all cores during recall calc.
     t = str(args.threads)
-    for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-              "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    for k in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "RAYON_NUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    ):
         os.environ[k] = t
 
     paths = dataset_paths(args.dataset)
@@ -125,13 +157,20 @@ def main():
     gt = evaluation_ground_truth(base, queries, gt, args.k, paths["metric"])
     print(f"  {n} base, {nq} queries, dim={dim}\n")
 
-    search_list_sizes = sorted(set([args.k] + [ef for ef in search_list_sizes if ef >= args.k]))
+    search_list_sizes = sorted(
+        set([args.k] + [ef for ef in search_list_sizes if ef >= args.k])
+    )
     all_results = {}
 
     # ── 1. HNSW (hnswlib official) ──
     print("── HNSW (hnswlib) ──")
     hnsw_results, hnsw_build = run_hnswlib(
-        base, queries, args.k, search_list_sizes, args.threads, args.trials,
+        base,
+        queries,
+        args.k,
+        search_list_sizes,
+        args.threads,
+        args.trials,
         space=paths.get("space", "l2"),
     )
     hnsw_data = []
@@ -147,12 +186,18 @@ def main():
     sv_path = f"visualizations/sweep_orion_vs_parlayann_{args.dataset}.json"
     with open(sv_path) as stream:
         comparison = json.load(stream)
-    for field, expected in (("dataset", args.dataset), ("num_points", n),
-                            ("k", args.k), ("threads", args.threads)):
+    for field, expected in (
+        ("dataset", args.dataset),
+        ("num_points", n),
+        ("k", args.k),
+        ("threads", args.threads),
+    ):
         # Older comparison artifacts predate explicit k/threads metadata.
         actual = comparison.get(field, {"k": 10, "threads": 8}.get(field))
         if actual != expected:
-            parser.error(f"{sv_path}: incompatible {field}={actual}, expected {expected}")
+            parser.error(
+                f"{sv_path}: incompatible {field}={actual}, expected {expected}"
+            )
     for engine in ("diskann", "orion", "parlayann"):
         if engine in comparison:
             all_results[engine] = comparison[engine]
@@ -174,24 +219,27 @@ def main():
             output = json.load(f)
     else:
         output = {}
-    output.update({
-        "dataset": args.dataset,
-        "dimension": dim,
-        "num_points": n,
-        "threads": args.threads,
-        "k": args.k,
-        "hnsw": all_results["hnsw"],
-        "diskann": all_results["diskann"],
-        "orion": all_results["orion"],
-    })
+    output.update(
+        {
+            "dataset": args.dataset,
+            "dimension": dim,
+            "num_points": n,
+            "threads": args.threads,
+            "k": args.k,
+            "hnsw": all_results["hnsw"],
+            "diskann": all_results["diskann"],
+            "orion": all_results["orion"],
+        }
+    )
     bt = output.get("build_time", {})
     bt["hnsw"] = round(hnsw_build, 3)
     output["build_time"] = bt
     if "parlayann" in all_results:
         output["parlayann"] = all_results["parlayann"]
-    with open(out_path, 'w') as f:
+    with open(out_path, "w") as f:
         json.dump(output, f, indent=2)
     print(f"\nSaved {out_path}")
+
 
 if __name__ == "__main__":
     main()

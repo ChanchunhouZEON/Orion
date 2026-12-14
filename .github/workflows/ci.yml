@@ -7,7 +7,7 @@ name: Orion CI
 
 on:
   push:
-    branches: [main, master, 'feature/**']
+    branches: [main, master, "feature/**"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -25,7 +25,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_INCREMENTAL: '0'
+  CARGO_INCREMENTAL: "0"
 
 jobs:
   allocator-safety:
@@ -33,8 +33,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      RUSTFLAGS: ''
-      CARGO_ENCODED_RUSTFLAGS: ''
+      RUSTFLAGS: ""
+      CARGO_ENCODED_RUSTFLAGS: ""
     steps:
       - uses: actions/checkout@v4
       - name: Install Miri and its standard library sources
@@ -57,7 +57,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      RUSTFLAGS: '-D warnings'
+      RUSTFLAGS: "-D warnings"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
@@ -78,7 +78,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      RUSTFLAGS: '-D warnings'
+      RUSTFLAGS: "-D warnings"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
@@ -106,16 +106,16 @@ jobs:
       matrix:
         include:
           - simd: avx2
-            features: '+avx2,+fma,+f16c'
-            cpu_flags: 'avx2 fma f16c'
+            features: "+avx2,+fma,+f16c"
+            cpu_flags: "avx2 fma f16c"
           - simd: avx512
-            features: '+avx2,+fma,+f16c,+avx512f,+avx512bw,+avx512dq,+avx512vl'
-            cpu_flags: 'avx2 fma f16c avx512f avx512bw avx512dq avx512vl'
+            features: "+avx2,+fma,+f16c,+avx512f,+avx512bw,+avx512dq,+avx512vl"
+            cpu_flags: "avx2 fma f16c avx512f avx512bw avx512dq avx512vl"
           - simd: avx512-popcnt
-            features: '+avx2,+fma,+f16c,+avx512f,+avx512bw,+avx512dq,+avx512vl,+avx512vpopcntdq'
-            cpu_flags: 'avx2 fma f16c avx512f avx512bw avx512dq avx512vl avx512_vpopcntdq'
+            features: "+avx2,+fma,+f16c,+avx512f,+avx512bw,+avx512dq,+avx512vl,+avx512vpopcntdq"
+            cpu_flags: "avx2 fma f16c avx512f avx512bw avx512dq avx512vl avx512_vpopcntdq"
     env:
-      RUSTFLAGS: '-C target-cpu=x86-64 -C target-feature=${{ matrix.features }} -D warnings'
+      RUSTFLAGS: "-C target-cpu=x86-64 -C target-feature=${{ matrix.features }} -D warnings"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
@@ -177,7 +177,7 @@ jobs:
     timeout-minutes: 45
     # Override repository linker flags: hosted macOS does not provide ld.lld.
     env:
-      RUSTFLAGS: '-C target-feature=+dotprod'
+      RUSTFLAGS: "-C target-feature=+dotprod"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
@@ -192,7 +192,7 @@ jobs:
         run: cargo check --locked -p orion-ann-vector -p orion-ann-core -p orion-ann-diskann -p orion-ann-cli -p orion-ann
       - name: Native NEON regressions
         env:
-          ORION_TEST_REQUIRED_BACKENDS: 'scalar,neon,dotprod'
+          ORION_TEST_REQUIRED_BACKENDS: "scalar,neon,dotprod"
         run: |
           cargo test --locked -p orion-ann-vector --release
           cargo test --locked -p orion-ann-diskann --test padded_dataset --release
@@ -220,17 +220,27 @@ jobs:
       # Native Linux jobs validate the C++ backend; cross-check Rust without a Linux C++ sysroot.
       - name: Cross-check AVX2 fallback
         env:
-          RUSTFLAGS: '-C target-cpu=x86-64 -C target-feature=+avx2,+fma,+f16c'
+          RUSTFLAGS: "-C target-cpu=x86-64 -C target-feature=+avx2,+fma,+f16c"
         run: cargo check --locked -p orion-ann-vector -p orion-ann-core -p orion-ann-diskann -p orion-ann-cli -p orion-ann --no-default-features --target x86_64-unknown-linux-gnu
       - name: Cross-check AVX-512
         env:
-          RUSTFLAGS: '-C target-cpu=x86-64 -C target-feature=+avx2,+fma,+f16c,+avx512f,+avx512bw,+avx512dq,+avx512vl,+avx512vpopcntdq'
+          RUSTFLAGS: "-C target-cpu=x86-64 -C target-feature=+avx2,+fma,+f16c,+avx512f,+avx512bw,+avx512dq,+avx512vl,+avx512vpopcntdq"
         run: cargo check --locked -p orion-ann-vector -p orion-ann-core -p orion-ann-diskann -p orion-ann-cli -p orion-ann --no-default-features --target x86_64-unknown-linux-gnu
       - name: Vector Clippy
         run: cargo clippy --locked -p orion-ann-vector --release -- -D warnings
 
   summary:
-    needs: [compile-check-cross, build-and-test, python-api, portable-api, allocator-safety, graph-safety, randomized-safety, wasm-replay]
+    needs:
+      [
+        compile-check-cross,
+        build-and-test,
+        python-api,
+        portable-api,
+        allocator-safety,
+        graph-safety,
+        randomized-safety,
+        wasm-replay,
+      ]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -254,13 +264,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      RUSTFLAGS: '-C target-cpu=x86-64 -C target-feature=+avx2,+fma,+f16c'
+      RUSTFLAGS: "-C target-cpu=x86-64 -C target-feature=+avx2,+fma,+f16c"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: python-api
@@ -298,34 +308,34 @@ jobs:
             arch: x86_64
             runner: ubuntu-24.04
             host: x86_64-unknown-linux-gnu
-            backends: 'scalar,avx2'
+            backends: "scalar,avx2"
           - os: Linux
             arch: ARM64
             runner: ubuntu-24.04-arm
             host: aarch64-unknown-linux-gnu
-            backends: 'scalar,neon'
+            backends: "scalar,neon"
           - os: macOS
             arch: x86_64
             runner: macos-15-intel
             host: x86_64-apple-darwin
-            backends: 'scalar,avx2'
+            backends: "scalar,avx2"
           - os: macOS
             arch: ARM64
             runner: macos-15
             host: aarch64-apple-darwin
-            backends: 'scalar,neon'
+            backends: "scalar,neon"
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
       # Override repository ISA/linker flags; validate downstream-style runtime dispatch.
-      RUSTFLAGS: '-D warnings'
-      RUSTDOCFLAGS: '-D warnings'
+      RUSTFLAGS: "-D warnings"
+      RUSTDOCFLAGS: "-D warnings"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: portable-api-${{ matrix.host }}
@@ -368,14 +378,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      RUSTFLAGS: ''
-      CARGO_ENCODED_RUSTFLAGS: ''
+      RUSTFLAGS: ""
+      CARGO_ENCODED_RUSTFLAGS: ""
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-rust
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: wasm-replay

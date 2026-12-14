@@ -44,12 +44,15 @@ def main():
     parser.add_argument("--recalls", nargs="+", type=float, default=[0.95, 0.99])
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[2] / "visualizations"
-    columns = [f"vs {name} @ {r:.2f}" for r in args.recalls
-               for name in ("Vamana", "ParlayANN")]
+    columns = [
+        f"vs {name} @ {r:.2f}" for r in args.recalls for name in ("Vamana", "ParlayANN")
+    ]
     print("| Dataset | " + " | ".join(columns) + " |")
     print("|---|" + "---:|" * len(columns))
     for dataset, name in DATASETS:
-        data = json.loads((source / f"sweep_orion_vs_parlayann_{dataset}.json").read_text())
+        data = json.loads(
+            (source / f"sweep_orion_vs_parlayann_{dataset}.json").read_text()
+        )
         values = []
         for recall in args.recalls:
             orion = frontier_qps(data["orion"], recall)

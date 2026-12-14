@@ -18,8 +18,11 @@ BIN="${BIN:-$(binary_path benchmark)}"
 
 DATASET="${DATASET:-gist}"
 case "$DATASET" in
-  sift|glove25|glove100|gist) ;;
-  *) echo "ADS panel supports sift, glove25, glove100 and gist" >&2; exit 2 ;;
+sift | glove25 | glove100 | gist) ;;
+*)
+  echo "ADS panel supports sift, glove25, glove100 and gist" >&2
+  exit 2
+  ;;
 esac
 paths_for "$DATASET"
 

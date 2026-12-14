@@ -41,8 +41,8 @@ setup_python_env() {
   fi
 
   for cand in "${candidates[@]}"; do
-    if command -v "$cand" &>/dev/null \
-        && "$cand" -c "$import_stmt" &>/dev/null; then
+    if command -v "$cand" &>/dev/null &&
+      "$cand" -c "$import_stmt" &>/dev/null; then
       PY="$cand"
       export PY
       echo "[env] PY=$PY  (validated: ${probe_modules[*]})"

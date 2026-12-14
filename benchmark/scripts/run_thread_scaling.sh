@@ -17,14 +17,13 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
 BIN="${BIN:-$(binary_path benchmark)}"
 
-
 [[ -x "$BIN" ]] || build_binary benchmark
 
 for ds in sift gist; do
   paths_for "$ds"
   echo "═══ $ds : thread-sweep ═══"
   "$BIN" --base "$BASE" --query "$QRY" --groundtruth "$GT" \
-       --algorithms thread-sweep
+    --algorithms thread-sweep
   echo "DONE: $ds thread-sweep"
 done
 

@@ -8,8 +8,14 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 DATASET="${1:?Usage: $0 <dataset> [max_points]}"
 MAX_POINTS="${2:-100000}"
 BIN="${BIN:-$(binary_path orion-sweep)}"
-command -v xctrace >/dev/null || { echo 'xctrace is required (Xcode on macOS)' >&2; exit 2; }
-[[ -x "$BIN" ]] || { echo "Build orion-sweep first: $BIN" >&2; exit 2; }
+command -v xctrace >/dev/null || {
+  echo 'xctrace is required (Xcode on macOS)' >&2
+  exit 2
+}
+[[ -x "$BIN" ]] || {
+  echo "Build orion-sweep first: $BIN" >&2
+  exit 2
+}
 if [[ -n "${RUN_DIR:-}" ]]; then
   mkdir "$RUN_DIR"
 else
@@ -17,7 +23,9 @@ else
 fi
 LOG="$RUN_DIR/search.log"
 TRACE_OUT="$RUN_DIR/counters.trace"
-PID=""; XPID=""; MARKER=""
+PID=""
+XPID=""
+MARKER=""
 cleanup() {
   # Only terminate children created by this invocation; retain user-visible output.
   if [[ -n "$PID" ]]; then kill "$PID" 2>/dev/null || true; fi
@@ -40,7 +48,7 @@ while [[ ! -f "$MARKER" ]]; do
     echo 'Search exited before the profiling marker' >&2
     exit "${status:-1}"
   fi
-  if (( SECONDS >= deadline )); then
+  if ((SECONDS >= deadline)); then
     echo "Timed out waiting for search preparation; see $LOG" >&2
     exit 1
   fi
@@ -55,5 +63,5 @@ wait "$PID"
 PID=""
 xctrace export --input "$TRACE_OUT" \
   --xpath '/trace-toc/run[@number="1"]/data/table[@schema="counters-profile"]' \
-  > "$RUN_DIR/counters.xml"
+  >"$RUN_DIR/counters.xml"
 echo "Profile saved: $RUN_DIR"

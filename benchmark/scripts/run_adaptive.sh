@@ -38,10 +38,17 @@ DRY_RUN=0
 PLOT_ONLY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --dry-run) DRY_RUN=1 ;;
-    --plot-only) PLOT_ONLY=1 ;;
-    -h|--help) usage; exit 0 ;;
-    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  --dry-run) DRY_RUN=1 ;;
+  --plot-only) PLOT_ONLY=1 ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1" >&2
+    usage >&2
+    exit 2
+    ;;
   esac
   shift
 done
@@ -61,7 +68,8 @@ RECALL_TARGETS="${RECALL_TARGETS:-0.9,0.95,0.99}"
 COOLDOWN_S="${COOLDOWN_S:-1}"
 
 if [[ "$PLOT_ONLY" == 1 && -z "${OUT_DIR:-}" ]]; then
-  echo "--plot-only requires OUT_DIR" >&2; exit 2
+  echo "--plot-only requires OUT_DIR" >&2
+  exit 2
 fi
 
 OUT_DIR="${OUT_DIR:-visualizations/adaptive_runs/$(date +%Y%m%d_%H%M%S)_$$}"
@@ -76,33 +84,50 @@ fi
 [[ "$ADAPTIVE_BIN" = /* ]] || ADAPTIVE_BIN="$ROOT/$ADAPTIVE_BIN"
 [[ "$OUT_DIR" = /* ]] || OUT_DIR="$ROOT/$OUT_DIR"
 
-read -r -a datasets <<< "$DATASETS"
+read -r -a datasets <<<"$DATASETS"
 
-read -r -a ks <<< "$K_VALUES"
+read -r -a ks <<<"$K_VALUES"
 if [[ ${#datasets[@]} == 0 || ${#ks[@]} == 0 ]]; then
-  echo "DATASETS and K_VALUES must be nonempty" >&2; exit 2
+  echo "DATASETS and K_VALUES must be nonempty" >&2
+  exit 2
 fi
 
 for ds in "${datasets[@]}"; do
-  [[ "$ds" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Invalid dataset shortcut: $ds" >&2; exit 2; }
+  [[ "$ds" =~ ^[A-Za-z0-9_-]+$ ]] || {
+    echo "Invalid dataset shortcut: $ds" >&2
+    exit 2
+  }
 done
 
 for value in "$THREADS" "$TRIALS" "${ks[@]}"; do
-  [[ "$value" =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer: $value" >&2; exit 2; }
+  [[ "$value" =~ ^[1-9][0-9]*$ ]] || {
+    echo "Expected positive integer: $value" >&2
+    exit 2
+  }
 done
 
 for value in "$DIAGNOSTIC_QUERIES" "$COOLDOWN_S"; do
-  [[ "$value" =~ ^[0-9]+$ ]] || { echo "Expected nonnegative integer: $value" >&2; exit 2; }
+  [[ "$value" =~ ^[0-9]+$ ]] || {
+    echo "Expected nonnegative integer: $value" >&2
+    exit 2
+  }
 done
 
 case "$GRAPH_SOURCE" in
-  parlayann|rust) ;;
-  *) echo "GRAPH_SOURCE must be parlayann or rust" >&2; exit 2 ;;
+parlayann | rust) ;;
+*)
+  echo "GRAPH_SOURCE must be parlayann or rust" >&2
+  exit 2
+  ;;
 esac
 
-show() { printf '  '; printf '%q ' "$@"; printf '\n'; }
+show() {
+  printf '  '
+  printf '%q ' "$@"
+  printf '\n'
+}
 common=(--graph-source "$GRAPH_SOURCE" --threads "$THREADS" --trials "$TRIALS"
-        --diagnostic-queries "$DIAGNOSTIC_QUERIES" --recall-targets "$RECALL_TARGETS")
+  --diagnostic-queries "$DIAGNOSTIC_QUERIES" --recall-targets "$RECALL_TARGETS")
 [[ -z "${CONFIG:-}" ]] || common+=(--config "$CONFIG")
 [[ -z "${SEARCH_LIST_SIZES:-}" ]] || common+=(--search-list-sizes "$SEARCH_LIST_SIZES")
 
@@ -117,7 +142,10 @@ if [[ "$PLOT_ONLY" == 0 ]]; then
   for ds in "${datasets[@]}"; do
     for k in "${ks[@]}"; do
       file="$OUT_DIR/adaptive_${ds}_k${k}.json"
-      [[ ! -e "$file" ]] || { echo "Refusing to overwrite $file" >&2; exit 2; }
+      [[ ! -e "$file" ]] || {
+        echo "Refusing to overwrite $file" >&2
+        exit 2
+      }
     done
   done
   if [[ "$BUILD" == 1 ]]; then
@@ -127,7 +155,10 @@ if [[ "$PLOT_ONLY" == 0 ]]; then
     fi
   fi
   if [[ "$DRY_RUN" == 0 ]]; then
-    [[ -x "$ADAPTIVE_BIN" ]] || { echo "Not executable: $ADAPTIVE_BIN" >&2; exit 2; }
+    [[ -x "$ADAPTIVE_BIN" ]] || {
+      echo "Not executable: $ADAPTIVE_BIN" >&2
+      exit 2
+    }
     mkdir -p "$OUT_DIR"
   fi
   # Resolve every configuration before running the first dataset.
@@ -136,7 +167,7 @@ if [[ "$PLOT_ONLY" == 0 ]]; then
       cmd=("$ADAPTIVE_BIN" "$ds" --k "$k" "${common[@]}" --print-config)
       show "${cmd[@]}"
       if [[ "$DRY_RUN" == 0 ]]; then
-        "${cmd[@]}" > "$OUT_DIR/adaptive_${ds}_k${k}.config.json"
+        "${cmd[@]}" >"$OUT_DIR/adaptive_${ds}_k${k}.config.json"
       fi
     done
   done
@@ -149,7 +180,10 @@ if [[ "$PLOT_ONLY" == 0 ]]; then
       if [[ "$DRY_RUN" == 0 ]]; then
         sleep "$COOLDOWN_S"
         "${cmd[@]}" 2>&1 | tee "$stem.log"
-        [[ -s "$stem.json" ]] || { echo "Missing result: $stem.json" >&2; exit 1; }
+        [[ -s "$stem.json" ]] || {
+          echo "Missing result: $stem.json" >&2
+          exit 1
+        }
       fi
     done
   done
@@ -163,7 +197,10 @@ for ds in "${datasets[@]}"; do
     [[ -z "${DETAIL_L:-}" ]] || cmd+=(--detail-l "$DETAIL_L")
     show "${cmd[@]}"
     if [[ "$DRY_RUN" == 0 ]]; then
-      [[ -s "$file" ]] || { echo "Missing result: $file" >&2; exit 1; }
+      [[ -s "$file" ]] || {
+        echo "Missing result: $file" >&2
+        exit 1
+      }
       "${cmd[@]}" 2>&1 | tee "$OUT_DIR/adaptive_${ds}_k${k}.plot.log"
     fi
   done

@@ -21,9 +21,9 @@ setup_python_env || exit 1
 # --threads 8   — matches `sweep.yaml` defaults.sweep.threads, so the
 #                 Rust series (Orion / DiskANN / PA) are head-to-head.
 "$PY" benchmark/scripts/baseline_comparison.py \
-    --dataset sift --max-points 0 --threads 8 --trials 5 --no-rust
+  --dataset sift --max-points 0 --threads 8 --trials 5 --no-rust
 
 "$PY" benchmark/scripts/additional_baselines.py \
-    --dataset sift --max-points 0 --threads 8 --trials 5
+  --dataset sift --max-points 0 --threads 8 --trials 5
 
 echo "all done"

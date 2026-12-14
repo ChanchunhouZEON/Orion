@@ -54,11 +54,16 @@ from pathlib import Path
 import numpy as np
 
 from benchmark_support import read_fvecs, read_ivecs, recall_at_k, ROOT
-from benchmark_support import BASELINE_DATASETS, dataset_paths, evaluation_ground_truth, binary_path
-
+from benchmark_support import (
+    BASELINE_DATASETS,
+    dataset_paths,
+    evaluation_ground_truth,
+    binary_path,
+)
 
 
 # ── fvecs / ivecs readers (vectorised; copies from additional_baselines.py) ──
+
 
 def faiss_vectors(vectors, metric):
     vectors = np.array(vectors, dtype=np.float32, order="C", copy=True)
@@ -72,8 +77,20 @@ def faiss_vectors(vectors, metric):
     return vectors
 
 
-def run_faiss_hnsw_sq(base, queries, gt, k, ef_list, *, metric, threads,
-                      trials, m=16, ef_construction=200, sq="8bit"):
+def run_faiss_hnsw_sq(
+    base,
+    queries,
+    gt,
+    k,
+    ef_list,
+    *,
+    metric,
+    threads,
+    trials,
+    m=16,
+    ef_construction=200,
+    sq="8bit",
+):
     """Batch search including Python binding cost; no exact reranking."""
     import faiss
 
@@ -81,10 +98,15 @@ def run_faiss_hnsw_sq(base, queries, gt, k, ef_list, *, metric, threads,
         raise ValueError("Invalid k, thread count, trials, or HNSW parameters")
     if not ef_list or any(ef < k for ef in ef_list):
         raise ValueError("Every efSearch must be >= k")
-    metric_id = {"l2": faiss.METRIC_L2, "ip": faiss.METRIC_INNER_PRODUCT,
-                 "cos": faiss.METRIC_INNER_PRODUCT}[metric]
-    qtype = {"8bit": faiss.ScalarQuantizer.QT_8bit,
-             "fp16": faiss.ScalarQuantizer.QT_fp16}[sq]
+    metric_id = {
+        "l2": faiss.METRIC_L2,
+        "ip": faiss.METRIC_INNER_PRODUCT,
+        "cos": faiss.METRIC_INNER_PRODUCT,
+    }[metric]
+    qtype = {
+        "8bit": faiss.ScalarQuantizer.QT_8bit,
+        "fp16": faiss.ScalarQuantizer.QT_fp16,
+    }[sq]
     faiss.omp_set_num_threads(threads)
     t0 = time.perf_counter()
     xb = faiss_vectors(base, metric)
@@ -94,6 +116,7 @@ def run_faiss_hnsw_sq(base, queries, gt, k, ef_list, *, metric, threads,
     index.add(xb)
     build_time = time.perf_counter() - t0
     del xb
+
     # Include cosine query normalization in every timed batch.
     def search():
         xq = faiss_vectors(queries, metric) if metric == "cos" else queries
@@ -112,16 +135,26 @@ def run_faiss_hnsw_sq(base, queries, gt, k, ef_list, *, metric, threads,
         qps = sorted(samples)[trials // 2]
         results.append([round(recall, 6), round(qps)])
         print(f"    ef={ef:>4}  R@{k}={recall:.6f}  QPS={qps:.0f}")
-    metadata = dict(version=faiss.__version__, sq=sq, m=m,
-                    ef_construction=ef_construction, ef_search=ef_list,
-                    metric=metric, normalized=metric == "cos", rerank=False,
-                    threads=threads, trials=trials, k=k,
-                    timing="batch search; cosine query normalization included",
-                    build_timing="base preparation + SQ training + graph construction")
+    metadata = dict(
+        version=faiss.__version__,
+        sq=sq,
+        m=m,
+        ef_construction=ef_construction,
+        ef_search=ef_list,
+        metric=metric,
+        normalized=metric == "cos",
+        rerank=False,
+        threads=threads,
+        trials=trials,
+        k=k,
+        timing="batch search; cosine query normalization included",
+        build_timing="base preparation + SQ training + graph construction",
+    )
     return results, build_time, metadata
 
 
 # ── LanceDB (in-process, file-backed Rust core) ─────────────────────────────
+
 
 def run_lancedb(base, queries, gt, k, ef_list, *, metric, threads, trials):
     """LanceDB HNSW via `IVF_HNSW_SQ` with `num_partitions = 1`. The
@@ -141,7 +174,9 @@ def run_lancedb(base, queries, gt, k, ef_list, *, metric, threads, trials):
     db_dir = Path(tempfile.mkdtemp(prefix="lancedb_"))
     db = lancedb.connect(str(db_dir))
 
-    print(f"  Building LanceDB IVF_HNSW_SQ (M=16, efC=200, partitions=1, {n} pts, metric={distance})...")
+    print(
+        f"  Building LanceDB IVF_HNSW_SQ (M=16, efC=200, partitions=1, {n} pts, metric={distance})..."
+    )
     t0 = time.time()
     # Build the Arrow table in one shot — LanceDB's writer is happy
     # with millions of rows in a single batch as long as memory holds.
@@ -200,6 +235,7 @@ def run_lancedb(base, queries, gt, k, ef_list, *, metric, threads, trials):
 #     dropped in the embedded build so the curve collapses to a single
 #     point. See module docstring for details.
 
+
 def _run_milvus_disabled(base, queries, gt, k, nprobe_list, *, metric, threads, trials):
     """Returns a list of `[recall, qps]` pairs, one per `nprobe`.
 
@@ -233,7 +269,9 @@ def _run_milvus_disabled(base, queries, gt, k, nprobe_list, *, metric, threads, 
     client = MilvusClient(uri=str(db_path))
     collection = "bench"
 
-    print(f"  Building Milvus IVF_FLAT (nlist={nlist}, {n} pts, metric={metric_type})...")
+    print(
+        f"  Building Milvus IVF_FLAT (nlist={nlist}, {n} pts, metric={metric_type})..."
+    )
     if client.has_collection(collection):
         client.drop_collection(collection)
 
@@ -248,10 +286,7 @@ def _run_milvus_disabled(base, queries, gt, k, nprobe_list, *, metric, threads, 
     batch = 50_000
     for off in range(0, n, batch):
         end = min(off + batch, n)
-        rows = [
-            {"id": i, "vec": base[i].tolist()}
-            for i in range(off, end)
-        ]
+        rows = [{"id": i, "vec": base[i].tolist()} for i in range(off, end)]
         client.insert(collection, rows)
     client.flush(collection)
     index_params = client.prepare_index_params()
@@ -299,6 +334,7 @@ def _run_milvus_disabled(base, queries, gt, k, nprobe_list, *, metric, threads, 
 
 # ── USearch (Unum's in-process HNSW; SIMD C++ with Python bindings) ────────
 
+
 def run_usearch(base, queries, gt, k, ef_list, *, metric, threads, trials):
     """USearch HNSW. The reference for **fast in-process HNSW** —
     Unum's single-file C++ implementation behind a Python binding,
@@ -345,7 +381,11 @@ def run_usearch(base, queries, gt, k, ef_list, *, metric, threads, trials):
             matches = index.search(q_f32, count=k, threads=threads)
             wall = time.time() - t
             qps_samples.append(len(queries) / wall)
-            ids_last = matches.keys.tolist() if hasattr(matches, "keys") else [m.keys.tolist() for m in matches]
+            ids_last = (
+                matches.keys.tolist()
+                if hasattr(matches, "keys")
+                else [m.keys.tolist() for m in matches]
+            )
         qps = sorted(qps_samples)[trials // 2]
         r = recall_at_k(ids_last, gt.tolist(), k)
         results.append([round(r, 4), round(qps)])
@@ -361,7 +401,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, choices=BASELINE_DATASETS)
     ap.add_argument(
-        "--max-points", type=int, default=0,
+        "--max-points",
+        type=int,
+        default=0,
         help="0 = full dataset.",
     )
     ap.add_argument("--threads", type=int, default=8)
@@ -373,7 +415,8 @@ def main():
     ap.add_argument("--faiss-sq", choices=["8bit", "fp16"], default="8bit")
     ap.add_argument("--output", type=Path)
     ap.add_argument(
-        "--engines", default="lancedb,usearch,faiss",
+        "--engines",
+        default="lancedb,usearch,faiss",
         help="Comma-separated subset of {lancedb, usearch, faiss}. Default all.",
     )
     args = ap.parse_args()
@@ -381,8 +424,11 @@ def main():
     selected = [s.strip() for s in args.engines.split(",")]
     if not set(selected) <= {"lancedb", "usearch", "faiss"}:
         ap.error("Unknown engine; choose lancedb, usearch, faiss")
-    if min(args.k, args.threads, args.trials, args.faiss_m,
-           args.faiss_ef_construction) <= 0 or args.max_points < 0:
+    if (
+        min(args.k, args.threads, args.trials, args.faiss_m, args.faiss_ef_construction)
+        <= 0
+        or args.max_points < 0
+    ):
         ap.error("Counts must be positive; max-points must be nonnegative")
 
     # ── Cap every runtime to args.threads BEFORE we touch any lazy
@@ -393,10 +439,16 @@ def main():
     # vars on first runtime init, so setting them here (pre-import)
     # is what actually pins the thread count.
     t = str(args.threads)
-    for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-              "RAYON_NUM_THREADS", "TOKIO_WORKER_THREADS",
-              "LANCE_IO_THREADS", "LANCE_CPU_THREADS",
-              "NUMEXPR_NUM_THREADS"):
+    for k in (
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "RAYON_NUM_THREADS",
+        "TOKIO_WORKER_THREADS",
+        "LANCE_IO_THREADS",
+        "LANCE_CPU_THREADS",
+        "NUMEXPR_NUM_THREADS",
+    ):
         os.environ[k] = t
 
     paths = dataset_paths(args.dataset)
@@ -406,16 +458,22 @@ def main():
     # apples-to-apples.
     ef_list = [16, 20, 24, 32, 40, 48, 56, 64, 80, 100, 128, 160, 200, 256]
     if args.k > 10:
-        ef_list = sorted(set([args.k] + [ef for ef in ef_list if ef >= args.k]
-                             + [ef for ef in [384, 512, 768, 1024, 1536, 2048]
-                                if ef >= args.k]))
+        ef_list = sorted(
+            set(
+                [args.k]
+                + [ef for ef in ef_list if ef >= args.k]
+                + [ef for ef in [384, 512, 768, 1024, 1536, 2048] if ef >= args.k]
+            )
+        )
     if args.ef_list is not None:
         ef_list = args.ef_list
     if any(ef < args.k for ef in ef_list) or ef_list != sorted(set(ef_list)):
         ap.error("ef-list must be strictly increasing and every value >= k")
 
     print(f"\n{'='*60}")
-    print(f"  DBMS baselines: {args.dataset} (metric={metric}, max_points={args.max_points})")
+    print(
+        f"  DBMS baselines: {args.dataset} (metric={metric}, max_points={args.max_points})"
+    )
     print(f"{'='*60}\n")
 
     print("Loading dataset...")
@@ -428,12 +486,19 @@ def main():
     print(f"  {n} base, {nq} queries, dim={dim}\n")
 
     suffix = "" if args.k == 10 else f"_k{args.k}"
-    out_path = args.output or Path(f"visualizations/baseline_{args.dataset}{suffix}.json")
+    out_path = args.output or Path(
+        f"visualizations/baseline_{args.dataset}{suffix}.json"
+    )
     if os.path.exists(out_path):
         with open(out_path) as f:
             output = json.load(f)
-        for field, value in dict(dataset=args.dataset, dimension=dim,
-                                 num_points=n, threads=args.threads, k=args.k).items():
+        for field, value in dict(
+            dataset=args.dataset,
+            dimension=dim,
+            num_points=n,
+            threads=args.threads,
+            k=args.k,
+        ).items():
             if output.get(field) != value:
                 ap.error(f"Existing output has incompatible {field}; use --output")
     else:
@@ -452,9 +517,17 @@ def main():
     if "faiss" in selected:
         print("── Faiss HNSW+SQ ──")
         data, bt, metadata = run_faiss_hnsw_sq(
-            base, queries, gt, args.k, ef_list, metric=metric,
-            threads=args.threads, trials=args.trials, m=args.faiss_m,
-            ef_construction=args.faiss_ef_construction, sq=args.faiss_sq,
+            base,
+            queries,
+            gt,
+            args.k,
+            ef_list,
+            metric=metric,
+            threads=args.threads,
+            trials=args.trials,
+            m=args.faiss_m,
+            ef_construction=args.faiss_ef_construction,
+            sq=args.faiss_sq,
         )
         output["faiss_hnsw_sq"] = data
         output["build_time"]["faiss_hnsw_sq"] = round(bt, 3)
@@ -464,8 +537,14 @@ def main():
         print("── LanceDB (IVF_HNSW_SQ, partitions=1) ──")
         try:
             data, bt = run_lancedb(
-                base, queries, gt, args.k, ef_list,
-                metric=metric, threads=args.threads, trials=args.trials,
+                base,
+                queries,
+                gt,
+                args.k,
+                ef_list,
+                metric=metric,
+                threads=args.threads,
+                trials=args.trials,
             )
             output["lancedb_hnsw"] = data
             output["build_time"]["lancedb_hnsw"] = round(bt, 3)
@@ -480,8 +559,14 @@ def main():
         print("\n── USearch (HNSW M=16 efC=200) ──")
         try:
             data, bt = run_usearch(
-                base, queries, gt, args.k, ef_list,
-                metric=metric, threads=args.threads, trials=args.trials,
+                base,
+                queries,
+                gt,
+                args.k,
+                ef_list,
+                metric=metric,
+                threads=args.threads,
+                trials=args.trials,
             )
             output["usearch_hnsw"] = data
             output["build_time"]["usearch_hnsw"] = round(bt, 3)

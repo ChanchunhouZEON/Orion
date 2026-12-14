@@ -38,16 +38,16 @@ run_phase1() {
   local ds=$1
   echo "── phase 1 (dbms_baselines): $ds ──"
   "$PY" benchmark/scripts/dbms_baselines.py \
-       --dataset "$ds" --max-points 0 --threads 8 --trials 3
+    --dataset "$ds" --max-points 0 --threads 8 --trials 3
 }
 
 run_phase2_baseline() {
   local ds=$1
   echo "── phase 2 (baseline_comparison + additional_baselines): $ds ──"
   "$PY" benchmark/scripts/baseline_comparison.py \
-       --dataset "$ds" --max-points 0 --threads 8 --trials 3 --no-rust
+    --dataset "$ds" --max-points 0 --threads 8 --trials 3 --no-rust
   "$PY" benchmark/scripts/additional_baselines.py \
-       --dataset "$ds" --max-points 0 --threads 8 --trials 3
+    --dataset "$ds" --max-points 0 --threads 8 --trials 3
 }
 
 # ── Phase 1: in-process Milvus + USearch + FAISS HNSW + SQ on every dataset ────────────────

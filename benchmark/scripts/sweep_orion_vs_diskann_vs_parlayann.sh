@@ -40,7 +40,10 @@ set -euo pipefail
 DATASET="${DATASET:-sift}"
 NUM_RUNS="${NUM_RUNS:-3}"
 K="${K:-10}"
-[[ "$K" =~ ^[1-9][0-9]*$ ]] || { echo 'K must be positive' >&2; exit 2; }
+[[ "$K" =~ ^[1-9][0-9]*$ ]] || {
+  echo 'K must be positive' >&2
+  exit 2
+}
 # 60s is the quick-iteration default — enough for steady-state runs
 # but not for the first run after a hot build. When you need the
 # tightest CV (for final JSON / plot numbers), use `COOLDOWN_S=180`:
@@ -79,7 +82,7 @@ setup_python_env json
 resolve_parlay_root
 # Explicit CLI flags take precedence over legacy environment variable names.
 orion_run() {
-    "$ORION_BIN" "$DATASET" --staged-file "$ORION_FILE" --max-extra "$MAX_EXTRA" --k "$K" --threads 8
+  "$ORION_BIN" "$DATASET" --staged-file "$ORION_FILE" --max-extra "$MAX_EXTRA" --k "$K" --threads 8
 }
 
 load_parlay_recipe "$DATASET"
@@ -89,10 +92,13 @@ MAX_EXTRA="${MAX_EXTRA:-$DEFAULT_MAX_EXTRA}"
 # diskann_sweep cannot accept subset-specific GT. Reject rather than compare
 # prefix searches against the full-dataset truth or silently ignore MAX_POINTS.
 if [[ -n "$MAX_POINTS" && "$MAX_POINTS" != 0 ]]; then
-    echo "This comparison requires full presets; subset evaluation needs matching GT support in diskann_sweep" >&2
-    exit 2
+  echo "This comparison requires full presets; subset evaluation needs matching GT support in diskann_sweep" >&2
+  exit 2
 fi
-[[ "$NUM_RUNS" =~ ^[1-9][0-9]*$ ]] || { echo 'NUM_RUNS must be positive' >&2; exit 2; }
+[[ "$NUM_RUNS" =~ ^[1-9][0-9]*$ ]] || {
+  echo 'NUM_RUNS must be positive' >&2
+  exit 2
+}
 LOCAL_PCT="${LOCAL_PCT:-60}"
 
 # Derive ORION_FILE from MAX_EXTRA. The `_pct60` suffix matches PA's
@@ -107,7 +113,10 @@ PA_GT="${PA_GT:-$PA_DATA_DIR/gt.bin}"
 
 PA_DIR="${PA_DIR:-$PA_ROOT/algorithms/vamana}"
 PA_DIR="$(cd "$PA_DIR" && pwd)"
-[[ -x "$PA_DIR/neighbors" ]] || { echo "Build $PA_DIR/neighbors first" >&2; exit 2; }
+[[ -x "$PA_DIR/neighbors" ]] || {
+  echo "Build $PA_DIR/neighbors first" >&2
+  exit 2
+}
 
 K_SUFFIX=""
 [[ "$K" == 10 ]] || K_SUFFIX="_k${K}"
@@ -115,11 +124,11 @@ OUT_JSON="${OUT_JSON:-visualizations/sweep_orion_vs_parlayann_${DATASET}${K_SUFF
 
 REQUIRED_FILES=("$ORION_FILE" "$PA_BASE" "$PA_QUERY" "$PA_GT")
 for f in "${REQUIRED_FILES[@]}"; do
-    if [ ! -e "$f" ]; then
-        echo "Missing ParlayANN data for DATASET=$DATASET: $f" >&2
-        echo "(Run prepare_parlayann_data.sh first to produce both the .staged export and the fbin/gt files.)" >&2
-        exit 2
-    fi
+  if [ ! -e "$f" ]; then
+    echo "Missing ParlayANN data for DATASET=$DATASET: $f" >&2
+    echo "(Run prepare_parlayann_data.sh first to produce both the .staged export and the fbin/gt files.)" >&2
+    exit 2
+  fi
 done
 
 PA_POINT_COUNT=$("$PY" -c 'import struct, sys; print(struct.unpack("<I", open(sys.argv[1], "rb").read(4))[0])' "$PA_BASE")
@@ -153,14 +162,14 @@ sleep "$COOLDOWN_S"
 
 # ── Orion runs ────────────────────────────────────────────────────────────
 for i in $(seq 1 "$NUM_RUNS"); do
-    echo "── Staged run $i/$NUM_RUNS ──"
-    orion_run 2>&1 \
-        | tee "$RUN_TMP_DIR/orion_$i.out" \
-        | grep -E "L=|Calibrated|Cascade:|═══"
-    if [ "$i" -lt "$NUM_RUNS" ]; then
-        echo "── cooldown ${COOLDOWN_S}s ──"
-        sleep "$COOLDOWN_S"
-    fi
+  echo "── Staged run $i/$NUM_RUNS ──"
+  orion_run 2>&1 |
+    tee "$RUN_TMP_DIR/orion_$i.out" |
+    grep -E "L=|Calibrated|Cascade:|═══"
+  if [ "$i" -lt "$NUM_RUNS" ]; then
+    echo "── cooldown ${COOLDOWN_S}s ──"
+    sleep "$COOLDOWN_S"
+  fi
 done
 
 echo "── cooldown ${COOLDOWN_S}s before DiskANN ──"
@@ -174,16 +183,15 @@ sleep "$COOLDOWN_S"
 # distance (Cosine for glove / msmarco / wiki_ada, L2 elsewhere).
 # MS-MARCO inputs are normalized in this workflow, so cosine preserves IP ranking.
 for i in $(seq 1 "$NUM_RUNS"); do
-    echo "── DiskANN run $i/$NUM_RUNS ──"
-    "$DISKANN_BIN" "$DATASET" --k "$K" 2>&1 \
-        | tee "$RUN_TMP_DIR/diskann_$i.out" \
-        | grep -E "^  L=|^DiskANN|^═══"
-    if [ "$i" -lt "$NUM_RUNS" ]; then
-        echo "── cooldown ${COOLDOWN_S}s ──"
-        sleep "$COOLDOWN_S"
-    fi
+  echo "── DiskANN run $i/$NUM_RUNS ──"
+  "$DISKANN_BIN" "$DATASET" --k "$K" 2>&1 |
+    tee "$RUN_TMP_DIR/diskann_$i.out" |
+    grep -E "^  L=|^DiskANN|^═══"
+  if [ "$i" -lt "$NUM_RUNS" ]; then
+    echo "── cooldown ${COOLDOWN_S}s ──"
+    sleep "$COOLDOWN_S"
+  fi
 done
-
 
 echo "── cooldown ${COOLDOWN_S}s before ParlayANN ──"
 sleep "$COOLDOWN_S"
@@ -200,59 +208,59 @@ PA_GRAPH_OUT="$PA_DATA_DIR/graphs/graph_${PA_BUILD_R}_${PA_ALPHA_TAG}"
 mkdir -p "$(dirname "$PA_GRAPH_OUT")"
 
 if [ ! -f "$PA_GRAPH_OUT" ]; then
-    echo "── Building ParlayANN graph once → $PA_GRAPH_OUT ──"
-    # `-quantize_bits` is omitted on datasets where PA's published recipe
-    # doesn't set it (e.g. wiki_ada_1M, where the build side relies on
-    # the MIPS u8 admission tier alone). Empty `PA_BUILD_QBITS` → flag
-    # drops out entirely.
-    PA_QBITS_FLAG=()
-    if [ -n "$PA_BUILD_QBITS" ]; then
-        PA_QBITS_FLAG=(-quantize_bits "$PA_BUILD_QBITS")
-    fi
-    (cd "$PA_DIR" && PARLAY_NUM_THREADS=8 ./neighbors \
-        -R "$PA_BUILD_R" -L "$PA_BUILD_L" -alpha "$PA_BUILD_ALPHA" \
-        -num_passes "$PA_BUILD_PASSES" ${PA_QBITS_FLAG[@]+"${PA_QBITS_FLAG[@]}"} -verbose \
-        -data_type float -dist_func "$PA_DIST_FUNC" $PA_NORMALIZE_FLAG -file_type bin \
-        -base_path "$PA_BASE" \
-        -graph_outfile "$PA_GRAPH_OUT" 2>&1) \
-        | tee "$RUN_TMP_DIR/pa_build.out" \
-        | tail -5
-    echo "── cooldown ${COOLDOWN_S}s after build ──"
-    sleep "$COOLDOWN_S"
+  echo "── Building ParlayANN graph once → $PA_GRAPH_OUT ──"
+  # `-quantize_bits` is omitted on datasets where PA's published recipe
+  # doesn't set it (e.g. wiki_ada_1M, where the build side relies on
+  # the MIPS u8 admission tier alone). Empty `PA_BUILD_QBITS` → flag
+  # drops out entirely.
+  PA_QBITS_FLAG=()
+  if [ -n "$PA_BUILD_QBITS" ]; then
+    PA_QBITS_FLAG=(-quantize_bits "$PA_BUILD_QBITS")
+  fi
+  (cd "$PA_DIR" && PARLAY_NUM_THREADS=8 ./neighbors \
+    -R "$PA_BUILD_R" -L "$PA_BUILD_L" -alpha "$PA_BUILD_ALPHA" \
+    -num_passes "$PA_BUILD_PASSES" ${PA_QBITS_FLAG[@]+"${PA_QBITS_FLAG[@]}"} -verbose \
+    -data_type float -dist_func "$PA_DIST_FUNC" $PA_NORMALIZE_FLAG -file_type bin \
+    -base_path "$PA_BASE" \
+    -graph_outfile "$PA_GRAPH_OUT" 2>&1) |
+    tee "$RUN_TMP_DIR/pa_build.out" |
+    tail -5
+  echo "── cooldown ${COOLDOWN_S}s after build ──"
+  sleep "$COOLDOWN_S"
 else
-    echo "── Reusing existing ParlayANN graph: $PA_GRAPH_OUT ──"
+  echo "── Reusing existing ParlayANN graph: $PA_GRAPH_OUT ──"
 fi
 
 # ── ParlayANN query-only runs ──────────────────────────────────────────────
 # All NUM_RUNS runs share the prebuilt graph via `-graph_path`, so each
 # round is just timed search — no graph rebuild between runs.
 for i in $(seq 1 "$NUM_RUNS"); do
-    echo "── ParlayANN run $i/$NUM_RUNS (query-only) ──"
-    (cd "$PA_DIR" && PARLAY_NUM_THREADS=8 ./neighbors \
-        "${PA_QUERY_ARGS[@]}" \
-        -k "$K" \
-        -data_type float -dist_func "$PA_DIST_FUNC" $PA_NORMALIZE_FLAG -file_type bin \
-        -base_path "$PA_BASE" \
-        -query_path "$PA_QUERY" \
-        -gt_path "$PA_GT" \
-        -graph_path "$PA_GRAPH_OUT" \
-        -res_path "$RUN_TMP_DIR/pa_$i.csv" 2>&1) \
-        | tee "$RUN_TMP_DIR/pa_$i.out" \
-        | grep -E "^For ${K}@${K} recall"
-    if [ "$i" -lt "$NUM_RUNS" ]; then
-        echo "── cooldown ${COOLDOWN_S}s ──"
-        sleep "$COOLDOWN_S"
-    fi
+  echo "── ParlayANN run $i/$NUM_RUNS (query-only) ──"
+  (cd "$PA_DIR" && PARLAY_NUM_THREADS=8 ./neighbors \
+    "${PA_QUERY_ARGS[@]}" \
+    -k "$K" \
+    -data_type float -dist_func "$PA_DIST_FUNC" $PA_NORMALIZE_FLAG -file_type bin \
+    -base_path "$PA_BASE" \
+    -query_path "$PA_QUERY" \
+    -gt_path "$PA_GT" \
+    -graph_path "$PA_GRAPH_OUT" \
+    -res_path "$RUN_TMP_DIR/pa_$i.csv" 2>&1) |
+    tee "$RUN_TMP_DIR/pa_$i.out" |
+    grep -E "^For ${K}@${K} recall"
+  if [ "$i" -lt "$NUM_RUNS" ]; then
+    echo "── cooldown ${COOLDOWN_S}s ──"
+    sleep "$COOLDOWN_S"
+  fi
 done
 
 # ── Parse + median → JSON ──────────────────────────────────────────────────
 echo "═══ Parsing → $OUT_JSON ═══"
 "$PY" "$ROOT/benchmark/scripts/collect_sweep_medians.py" \
-    --tmpdir "$RUN_TMP_DIR" \
-    --num-runs "$NUM_RUNS" \
-    --dataset "$DATASET" \
-    --num-points "$PA_POINT_COUNT" \
-    --k "$K" \
-    --out "$OUT_JSON"
+  --tmpdir "$RUN_TMP_DIR" \
+  --num-runs "$NUM_RUNS" \
+  --dataset "$DATASET" \
+  --num-points "$PA_POINT_COUNT" \
+  --k "$K" \
+  --out "$OUT_JSON"
 
 echo "Done. Result: $OUT_JSON"
