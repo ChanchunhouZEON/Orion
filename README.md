@@ -54,7 +54,7 @@ flags are needed for the library APIs.
 concurrent queries, structured errors, and verified snapshots that reuse cached
 graph and sidecar objects.
 
-[Performance](#performance) · [Examples](#examples) ·
+[Local vector search quickstart](docs/quickstart.md) · [Performance](#performance) · [Examples](#examples) ·
 [Support](#support) · [CLI](#cli) · [Benchmarks and development](#benchmarks-and-development)
 
 ## Performance

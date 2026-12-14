@@ -5,6 +5,8 @@ Licensed under the MIT License.
 
 # <img src="https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-core/assets/orion-astraeus-heading.svg" alt="" width="72" align="middle" /> Orion Python interface
 
+[Runnable NumPy example with document IDs and snapshot recovery](https://github.com/ChanchunhouZEON/Orion/blob/main/docs/quickstart.md#python)
+
 ## Installation
 
 Install [orion-ann](https://pypi.org/project/orion-ann/) with Python 3.9 or newer.
@@ -72,8 +74,9 @@ the file header. Use `base_format=` / `query_format=` for other extensions.
 `max_points=` limits a file base to its prefix. File bases are loaded directly
 into Rust aligned storage, without a Python base allocation.
 
-Unlike CLI presets, embedded options do not read YAML or legacy CLI environment
-variables. Graph and cascade settings are explicit or dimension/metric defaults.
+Pass Python options as keyword arguments. The CLI can load index options
+from YAML. Named dataset presets belong to the benchmark runner. Graph and
+cascade settings are explicit or dimension/metric defaults.
 File cache identities remain compatible with the CLI when base, representation,
 graph source and construction settings match. Select `storage='f32'` explicitly
 if byte files should be widened; otherwise byte inputs select native u8.
@@ -91,8 +94,10 @@ index.calibrate(queries[:200], k=10)
 result = index.search(queries, k=10, search_list_size=100)
 ```
 
-- Arrays must be two-dimensional, C-contiguous and native-endian `float32` or
-  `uint8`. Float64 is rejected; there is no implicit quantization or cast.
+- Arrays must be two-dimensional, C-contiguous and native-endian. Bases
+  accept `float32` or `uint8`. Queries and calibration samples also accept
+  `int8`, `uint16` and `uint32` independently of the base dtype. Convert
+  `float64` inputs explicitly. For one query use `queries[i:i+1]`.
 - The base is copied once into Rust-owned, SIMD-aligned memory. Subsequent
   changes to the NumPy base do not change the index. Slice the base explicitly
   before construction if only a prefix is wanted.
@@ -108,9 +113,7 @@ result = index.search(queries, k=10, search_list_size=100)
   padding its working input; larger dimensions need a PA graph.
   Native u8 supports squared L2, inner product and cosine, using the bundled
   PA builder or a PA cache/STAG export. It does not fall back to Rust construction.
-  Query arrays accept float32, uint8, int8, uint16 and uint32 independently of
-  base dtype. Search and calibration share this contract. File queries additionally
-  support i8bin/u16bin/u32bin with a little-endian two-u32 shape header.
+  File queries additionally support i8bin/u16bin/u32bin with a little-endian two-u32 shape header.
   Exact scoring retains wide integer coordinates instead of silently narrowing
   them to float32; returned scores remain float32.
 
@@ -132,7 +135,11 @@ Different k values have separate calibration records. `CascadeConfig` selects
 raises `OrionError` with code `ORION_INVALID_STATE`, including for an empty batch. Results contain uint32
 `ids` of shape `(queries, k)` and uint32 `counts` of shape `(queries,)`. Only the
 first `counts[i]` IDs of a row are valid; unused positions contain `UINT32_MAX`.
-There is no fabricated distance array or automatic recall evaluation.
+Pass `scores=True` to get original-metric scores in
+`result.scores`. Slice scores and optional `result.external_ids` to the same
+valid prefix. Lower squared L2 is better. Higher inner product and cosine
+similarity are better. Scoring keeps candidate order and does not guarantee
+exact global top-k. Compute recall separately against ground truth.
 
 `save(new_directory)` publishes one manifest with configuration, calibration and
 references to the SHA-256 objects in the sibling `<cache_dir>.objects` store.

@@ -5,7 +5,7 @@ Licensed under the MIT License.
 
 # <img src="../orion-core/assets/orion-astraeus-heading.svg" alt="" width="72" align="middle" /> Orion CLI and query inputs
 
-[Back to the README](../README.md#contents)
+[Quickstart](quickstart.md#cli) · [README](../README.md)
 
 `orion-cli` is the binary-only `orion` frontend. It uses the optional `cli`
 feature of `orion-runtime` for input readers, graph loading, preflight and
@@ -32,9 +32,11 @@ saved values. Use `--cache-dir` separately to build or reuse a working graph.
 ## Anonymous datasets and configuration
 
 The CLI accepts explicit file paths and uses the same `IndexOptions` defaults as
-Rust and Python. Dataset shortcuts, YAML and legacy experiment environment
-variables are exclusive to `benchmark`; the production CLI has no positional
-dataset argument or `--config` option.
+Rust and Python. Pass [index options](../orion-runtime/src/guide/configuration.md)
+as YAML with `--config options.yaml`. Explicit flags override the corresponding
+fields. Supply base and query paths and request settings on the command line.
+`--dataset-name` labels a report without selecting inputs. Only the benchmark
+runner accepts positional dataset presets such as `sift1b`.
 
 ```bash
 cargo build --release -p orion-ann-cli --bin orion
@@ -138,19 +140,17 @@ Unknown entries are not zero. The accounted search lower bound is not a peak-RSS
 prediction; construction/import and search have different memory lifetimes.
 Streaming input counts can remain unknown, while their buffer sizes are bounded.
 
-Known presets support offline planning before any files have been downloaded:
+For offline planning, supply the format through the base filename, plus the
+dimension and point count. Use the production CLI even if the file is absent:
 
 ```bash
-./target/release/orion sift1b --preflight
-./target/release/orion sift1b --preflight --preflight-format table
-./target/release/orion sift1b --preflight --preflight-format json > preflight.json
-./target/release/orion-sweep sift1b --preflight --memory-budget-gib 650
+orion --base /data/base.u8bin --dimension 128 --max-points 1000000000 \
+  --preflight --preflight-format table
 ```
 
-YAML `num_points` and `num_queries` describe source-file row counts. `max_points`
-is a separate loading limit: SIFT100M loads a prefix of the declared 1B-row
-base; SIFT10M uses a separately prepared 10M-row file. An explicit `--base` or `--query` discards the
-corresponding preset count; a missing custom base needs its own YAML declaration.
+With a readable base, the header supplies the shape and `--max-points` caps
+the loaded prefix. For a named benchmark preset, use the separate
+`orion-sweep sift1b --preflight --memory-budget-gib 650` command instead.
 
 Available vector headers must agree with the declared counts and dimensions.
 Existing cache/export headers determine graph layout; absent graph files use the
@@ -165,15 +165,5 @@ If query count is unknown for a sweep, replay-buffer sizes are `null`, not zero.
 Streaming search still estimates its bounded query batches.
 
 The report also shows `graph_source_policy`, concrete `graph_source`,
-`graph_selection_reason`, `graph_action`, and `cache_path`. Offline `PA input
-required` reports estimate memory but do not indicate that execution can start.
-
-Offline estimates need explicit shape information when the base is absent:
-
-```bash
-orion --base /data/base.u8bin --dimension 128 --max-points 1000000000 --preflight
-```
-
-This estimates a byte-backed L2 index without any dataset-specific shortcut.
-Readable headers take precedence over the offline point limit, which only caps
-how many rows execution uses.
+`graph_selection_reason`, `graph_action`, and `cache_path`. A planned
+graph action describes what the CLI would do once the inputs are available.
