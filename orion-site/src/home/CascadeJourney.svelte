@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   let selected = $state(0);
   const recipes = [
     {
@@ -52,68 +53,75 @@
 <section id="cascade" class="home-section" aria-labelledby="cascade-title">
   <div class="home-heading">
     <div>
-      <p class="eyebrow">MATCH PRECISION TO PURPOSE</p>
-      <h2 id="cascade-title">Three roles. A workload-aware cascade.</h2>
+      <p class="eyebrow">{t("MATCH PRECISION TO PURPOSE")}</p>
+      <h2 id="cascade-title">{t("Three roles. A workload-aware cascade.")}</h2>
     </div>
     <p>
-      Different representations can serve different decisions within the same
-      search.
+      {t(
+        "Different representations can serve different decisions within the same search.",
+      )}
     </p>
   </div>
   <div
     class="phase-control recipe-control"
     role="group"
-    aria-label="Illustrative cascade recipe"
+    aria-label={t("Illustrative cascade recipe")}
   >
     {#each recipes as r, i}<button
         aria-pressed={i === selected}
-        onclick={() => (selected = i)}>{r.label}</button
+        onclick={() => (selected = i)}>{t(r.label)}</button
       >{/each}
   </div>
-  <p class="recipe-description" aria-live="polite">{recipe.note}</p>
+  <p class="recipe-description" aria-live="polite">{t(recipe.note)}</p>
   <div class="cascade-cards">
     {#each stages as stage, i}<article
         class="story-card cascade-stage"
         class:bypassed={!recipe.stages[i]}
       >
-        <span class="story-kicker">0{i + 1} / {stage.name.toUpperCase()}</span>
-        <h3>{stage.question}</h3>
+        <span class="story-kicker"
+          >0{i + 1} / {t(stage.name).toUpperCase()}</span
+        >
+        <h3>{t(stage.question)}</h3>
         <span class="representation"
-          >{recipe.stages[i] ?? "Bypassed in this recipe"}</span
+          >{t(recipe.stages[i] ?? "Bypassed in this recipe")}</span
         >
         {#if recipe.stages[i]}<dl class="term-list">
             <div>
-              <dt>Decision</dt>
-              <dd>{stage.decision}</dd>
+              <dt>{t("Decision")}</dt>
+              <dd>{t(stage.decision)}</dd>
             </div>
             <div>
-              <dt>Work saved</dt>
-              <dd>{stage.saving}</dd>
+              <dt>{t("Work saved")}</dt>
+              <dd>{t(stage.saving)}</dd>
             </div>
           </dl>{:else}<p>
             {i === 0
-              ? "Candidates proceed directly to admission scoring."
-              : "Admission scores already provide exact ordering of the retained candidates."}
+              ? t("Candidates proceed directly to admission scoring.")
+              : t(
+                  "Admission scores already provide exact ordering of the retained candidates.",
+                )}
           </p>{/if}
         <p class="stage-output">
           {i === 0
-            ? "Survivors → admission"
+            ? t("Survivors → admission")
             : i === 1
-              ? "Scores → beam → continued search"
-              : "Finalists → top-k results"}
+              ? t("Scores → beam → continued search")
+              : t("Finalists → top-k results")}
         </p>
       </article>{/each}
   </div>
   <div class="cascade-takeaway">
     <p>
-      <strong>Exact reranking acts on retained candidates.</strong> It cannot recover
-      a vector missed during traversal or discarded before the finalist set. Exact
-      native-u8 scoring likewise does not make graph traversal exhaustive.
+      <strong>{t("Exact reranking acts on retained candidates.")}</strong>
+      {t(
+        "It cannot recover a vector missed during traversal or discarded before the finalist set. Exact native-u8 scoring likewise does not make graph traversal exhaustive.",
+      )}
     </p>
-    <a href="#atlas">Explore measured cascade combinations ↓</a>
+    <a href="#atlas">{t("Explore measured cascade combinations ↓")}</a>
   </div>
   <p class="schematic-label">
-    Illustrative recipes · stage roles and representations, not a measured
-    candidate funnel
+    {t(
+      "Illustrative recipes · stage roles and representations, not a measured candidate funnel",
+    )}
   </p>
 </section>

@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import { beamNodes, beamEdges, beamFrames } from "./beamWalkthrough";
   import BeamExample from "./BeamExample.svelte";
   let step = $state(0);
@@ -11,25 +12,32 @@
 <section id="graph-search" class="home-section" aria-labelledby="graph-title">
   <div class="home-heading">
     <div>
-      <p class="eyebrow">START WITH THE GRAPH</p>
-      <h2 id="graph-title">A sparse graph. A guided search.</h2>
+      <p class="eyebrow">{t("START WITH THE GRAPH")}</p>
+      <h2 id="graph-title">{t("A sparse graph. A guided search.")}</h2>
     </div>
     <p>
-      Construction chooses the connections. Search follows them toward a query.
+      {t(
+        "Construction chooses the connections. Search follows them toward a query.",
+      )}
     </p>
   </div>
   <div class="mechanism-grid">
     <article class="story-card">
-      <span class="story-kicker">QUERY TIME / BEAM SEARCH</span>
-      <h3>Keep a frontier of promising candidates.</h3>
+      <span class="story-kicker">{t("QUERY TIME / BEAM SEARCH")}</span>
+      <h3>{t("Keep a frontier of promising candidates.")}</h3>
       <p>
-        <strong>The beam is a bounded candidate pool.</strong> It keeps up to L promising
-        vectors found so far, ranked by their distance to the query. L controls the
-        search breadth; k is the number of results returned.
+        <strong>{t("The beam is a bounded candidate pool.")}</strong>
+        {t(
+          "It keeps up to L promising vectors found so far, ranked by their distance to the query. L controls the search breadth; k is the number of results returned.",
+        )}
       </p>
-      <div class="search-steps" role="group" aria-label="Beam search steps">
+      <div
+        class="search-steps"
+        role="group"
+        aria-label={t("Beam search steps")}
+      >
         {#each steps as item, i}<button
-            aria-label={item.title}
+            aria-label={t(item.title)}
             aria-pressed={step === i}
             onclick={() => (step = i)}>{i + 1}</button
           >{/each}
@@ -38,7 +46,7 @@
         class="primer-graph"
         viewBox="0 0 440 190"
         role="img"
-        aria-label={`Beam search schematic: ${steps[step].title}`}
+        aria-label={`${t("Beam search schematic")}: ${t(steps[step].title)}`}
       >
         <defs
           ><marker
@@ -89,61 +97,68 @@
             x={node.x}
             y={node.labelY}
             text-anchor="middle"
-            >{node.id}{node.id === "A" ? " · entry" : ""}</text
+            >{node.id}{node.id === "A" ? t(" · entry") : ""}</text
           >
         {/each}
         <path d="m370 70 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ad8236" />
-        <text class="node-label" x="370" y="112" text-anchor="middle">query q</text>
+        <text class="node-label" x="370" y="112" text-anchor="middle"
+          >{t("query q")}</text
+        >
       </svg>
       <p class="graph-key">
-        Blue: in beam · gold: pending · dark outline: expanded
+        {t("Blue: in beam · gold: pending · dark outline: expanded")}
       </p>
       <div class="walkthrough-copy" aria-live="polite">
-        <h4>{steps[step].title}</h4>
-        <p>{steps[step].text}</p>
+        <h4>{t(steps[step].title)}</h4>
+        <p>{t(steps[step].text)}</p>
       </div>
       <button
         class="text-action"
         onclick={() => (step = (step + 1) % steps.length)}
-        >{step === steps.length - 1 ? "Restart" : "Next step"} →</button
+        >{step === steps.length - 1 ? t("Restart") : t("Next step")} →</button
       >
       <BeamExample {frame} />
       <dl class="term-list">
         <div>
-          <dt>Beam width L</dt>
+          <dt>{t("Beam width L")}</dt>
           <dd>
-            Candidate capacity during search; distinct from the k results
-            returned.
+            {t(
+              "Candidate capacity during search; distinct from the k results returned.",
+            )}
           </dd>
         </div>
         <div>
-          <dt>Admission</dt>
-          <dd>A candidate passes the current beam’s acceptance cutoff.</dd>
+          <dt>{t("Admission")}</dt>
+          <dd>
+            {t("A candidate passes the current beam’s acceptance cutoff.")}
+          </dd>
         </div>
         <div>
-          <dt>Visited set</dt>
-          <dd>Tracks encountered IDs to avoid repeated exploration.</dd>
+          <dt>{t("Visited set")}</dt>
+          <dd>{t("Tracks encountered IDs to avoid repeated exploration.")}</dd>
         </div>
       </dl>
       <span class="schematic-label"
-        >Schematic · positions and steps are illustrative</span
+        >{t("Schematic · positions and steps are illustrative")}</span
       >
     </article>
     <article class="story-card">
-      <span class="story-kicker">BUILD TIME / VAMANA PRUNING</span>
-      <h3>Retain useful directions with fewer edges.</h3>
+      <span class="story-kicker">{t("BUILD TIME / VAMANA PRUNING")}</span>
+      <h3>{t("Retain useful directions with fewer edges.")}</h3>
       <p>
-        Vamana prunes candidate edges using distances between graph vertices. A
-        retained neighbor w can occlude a candidate v, making the direct edge u
-        → v redundant under the pruning rule.
+        {t(
+          "Vamana prunes candidate edges using distances between graph vertices. A retained neighbor w can occlude a candidate v, making the direct edge u → v redundant under the pruning rule.",
+        )}
       </p>
       <svg
         class="primer-graph"
         viewBox="0 0 440 190"
         role="img"
         aria-label={pruned
-          ? "Direct edge u to v is pruned; u to w remains, with w to v shown as a distance comparison."
-          : "Source u has candidate edges to w and v."}
+          ? t(
+              "Direct edge u to v is pruned; u to w remains, with w to v shown as a distance comparison.",
+            )
+          : t("Source u has candidate edges to w and v.")}
       >
         <path d="M70 145 230 125" stroke="#0284c7" stroke-width="3" />
         <path
@@ -169,33 +184,40 @@
             y={Number(node[1]) + (node[2] === "v" ? -21 : 28)}
             text-anchor="middle">{node[2]}</text
           >{/each}
-        <text x="293" y="94">distance check</text>
+        <text x="293" y="94">{t("distance check")}</text>
       </svg>
       <button
         class="prune-toggle"
         aria-pressed={pruned}
         onclick={() => (pruned = !pruned)}
-        >{pruned ? "Restore candidate edge" : "Apply pruning rule"}</button
+        >{pruned
+          ? t("Restore candidate edge")
+          : t("Apply pruning rule")}</button
       >
       <p class="prune-explanation" aria-live="polite">
         {pruned
-          ? "u → v is removed from the navigation graph. A selected nearby discarded candidate can still be retained by Orion as an extra."
-          : "The solid edges are candidates from u. The dashed w–v segment is a distance comparison, not a guaranteed graph edge."}
+          ? t(
+              "u → v is removed from the navigation graph. A selected nearby discarded candidate can still be retained by Orion as an extra.",
+            )
+          : t(
+              "The solid edges are candidates from u. The dashed w–v segment is a distance comparison, not a guaranteed graph edge.",
+            )}
       </p>
       <details class="evidence-details">
-        <summary>The α-occlusion rule</summary>
+        <summary>{t("The α-occlusion rule")}</summary>
         <p>
-          In the rule used here, a retained w occludes v when <code
-            >α · d(w, v) &lt; d(u, v)</code
-          >. Degree bounds also constrain the retained graph. A larger α makes
-          this occlusion condition harder to satisfy.
+          {t("In the rule used here, a retained w occludes v when")}
+          <code>α · d(w, v) &lt; d(u, v)</code>{t(
+            ". Degree bounds also constrain the retained graph. A larger α makes this occlusion condition harder to satisfy.",
+          )}
         </p>
       </details>
       <div class="mechanism-notes">
         <p>
-          <strong>Pruned does not mean useless for every query.</strong> Build-time
-          redundancy is assessed relative to u and w; query-time usefulness depends
-          on q and the current beam.
+          <strong>{t("Pruned does not mean useless for every query.")}</strong>
+          {t(
+            "Build-time redundancy is assessed relative to u and w; query-time usefulness depends on q and the current beam.",
+          )}
         </p>
       </div>
     </article>

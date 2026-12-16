@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { Ablation } from "../../types";
   import { ablationRows, ablationColor } from "../../model/selection.mjs";
   let { study }: { study: Ablation } = $props();
@@ -59,32 +60,36 @@
   {#each Object.entries(short) as [key, label]}<button
       class:active={metric === key}
       aria-pressed={metric === key}
-      onclick={() => (metric = key as typeof metric)}>{label}</button
+      onclick={() => (metric = key as typeof metric)}>{t(label)}</button
     >{/each}
 </div>
 <p class="chart-caption">
-  Same L, not matched recall. Changes are relative to Full neighbors (adaptive
-  and early stop off).
+  {t(
+    "Same L, not matched recall. Changes are relative to Full neighbors (adaptive and early stop off).",
+  )}
 </p>
 <section
   class="reference-panel"
-  aria-label="Full neighbors reference measurements"
+  aria-label={t("Full neighbors reference measurements")}
 >
-  <h4>Full neighbors · absolute reference</h4>
+  <h4>{t("Full neighbors · absolute reference")}</h4>
   <p>
-    Adaptive off · early stop off. Each percentage uses the reference at the
-    same L.
+    {t(
+      "Adaptive off · early stop off. Each percentage uses the reference at the same L.",
+    )}
   </p>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>Beam width L</th>{#each references as r}<th>{r.L}</th>{/each}</tr
+          ><th>{t("Beam width L")}</th>{#each references as r}<th>{r.L}</th
+            >{/each}</tr
         ></thead
       >
       <tbody>
         <tr
-          ><td>NDC / query</td>{#each references as r}<td>{fmt(r.ndc, 2)}</td
+          ><td>{t("NDC / query")}</td>{#each references as r}<td
+              >{fmt(r.ndc, 2)}</td
             >{/each}</tr
         >
         <tr
@@ -101,11 +106,12 @@
   </div>
   {#if metric !== "ndc"}<p class="reference-formula">
       {metric === "ndcReduction"
-        ? "Reduction = 100 × (1 − NDC / reference NDC)"
+        ? t("Reduction = 100 × (1 − NDC / reference NDC)")
         : metric === "qpsChange"
-          ? "Change = 100 × (QPS / reference QPS − 1)"
-          : "Change (pp) = 100 × (recall − reference recall)"}. Full neighbors
-      is the zero line.
+          ? t("Change = 100 × (QPS / reference QPS − 1)")
+          : t("Change (pp) = 100 × (recall − reference recall)")}{t(
+        ". Full neighbors is the zero line.",
+      )}
     </p>{/if}
 </section>
 <div class="bar-scroll">
@@ -113,10 +119,10 @@
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={titles[metric]}
+      aria-label={t(titles[metric])}
     >
-      <title>{titles[metric]} at the same beam width</title>
-      <text x={pad.left} y="15" class="axis-title">{titles[metric]}</text>
+      <title>{t(titles[metric])} {t("at the same beam width")}</title>
+      <text x={pad.left} y="15" class="axis-title">{t(titles[metric])}</text>
       {#each [0, 1, 2, 3, 4] as i}{@const value = low + (span * i) / 4}
         <line
           class="gridline"
@@ -157,7 +163,11 @@
               rx="2"
             >
               <title
-                >{variant.label} · L={L} · {short[metric]}: {fmt(value, 3)} · recall
+                >{t(variant.label)} · L={L} · {t(short[metric])}: {fmt(
+                  value,
+                  3,
+                )}
+                {t("· recall")}
                 {row.recall.toFixed(5)}</title
               >
             </rect>
@@ -168,39 +178,44 @@
         x={(width + pad.left - pad.right) / 2}
         y={height - 3}
         text-anchor="middle"
-        class="axis-title">Beam width L</text
+        class="axis-title">{t("Beam width L")}</text
       >
     </svg>
   </div>
 </div>
 <div class="legend">
   {#each plottedVariants as variant, i}<span
-      ><i style={`background:${ablationColor(study, variant.id)}`}
-      ></i>{variant.label}</span
+      ><i style={`background:${ablationColor(study, variant.id)}`}></i>{t(
+        variant.label,
+      )}</span
     >{/each}
 </div>
 <p class="chart-caption">
-  Default = adaptive + early stop. NDC sums evaluations across stages; each
-  stage has a different cost.
+  {t(
+    "Default = adaptive + early stop. NDC sums evaluations across stages; each stage has a different cost.",
+  )}
 </p>
 <details class="metric-table" open>
-  <summary>Exact values & changes</summary>
+  <summary>{t("Exact values & changes")}</summary>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>L</th><th>Variant</th><th>NDC / query</th><th>NDC reduction</th
-          ><th>QPS</th><th>QPS Δ</th><th>Recall</th><th>Recall Δ (pp)</th></tr
+          ><th>L</th><th>{t("Variant")}</th><th>{t("NDC / query")}</th><th
+            >{t("NDC reduction")}</th
+          ><th>QPS</th><th>{t("QPS Δ")}</th><th>{t("Recall")}</th><th
+            >{t("Recall Δ (pp)")}</th
+          ></tr
         ></thead
       >
       <tbody
         >{#each rows as row}<tr
             class:orion-row={row.id === study.defaultVariant}
-            ><td>{row.L}</td><td>{row.label}</td><td>{fmt(row.ndc, 2)}</td><td
-              >{signed(row.ndcReduction)}%</td
-            ><td>{fmt(row.qps, 0)}</td><td>{signed(row.qpsChange)}%</td><td
-              >{row.recall.toFixed(5)}</td
-            ><td>{signed(row.recallChange)}</td></tr
+            ><td>{row.L}</td><td>{t(row.label)}</td><td>{fmt(row.ndc, 2)}</td
+            ><td>{signed(row.ndcReduction)}%</td><td>{fmt(row.qps, 0)}</td><td
+              >{signed(row.qpsChange)}%</td
+            ><td>{row.recall.toFixed(5)}</td><td>{signed(row.recallChange)}</td
+            ></tr
           >{/each}</tbody
       >
     </table>

@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import data from "../../public/data/request-latency.json";
   import LatencyChart from "./LatencyChart.svelte";
   import LatencySummary from "./LatencySummary.svelte";
@@ -79,35 +80,37 @@
 <section id="latency" class="home-section" aria-labelledby="latency-title">
   <div class="home-heading">
     <div>
-      <p class="eyebrow">REQUEST LATENCY</p>
-      <h2 id="latency-title">From throughput to response time.</h2>
+      <p class="eyebrow">{t("REQUEST LATENCY")}</p>
+      <h2 id="latency-title">{t("From throughput to response time.")}</h2>
     </div>
     <p>
-      Compare the median and the tail together. One query per request, at 1 or 8
-      concurrent clients.
+      {t(
+        "Compare the median and the tail together. One query per request, at 1 or 8 concurrent clients.",
+      )}
     </p>
   </div>
   <div class="latency-card">
     <div class="controls">
       <label
-        >Dataset<select bind:value={dataset}
+        >{t("Dataset")}<select bind:value={dataset}
           >{#each Object.entries(datasets) as [id, name]}<option value={id}
               >{name}</option
             >{/each}</select
         ></label
       >
       <label
-        >Concurrent clients<select bind:value={concurrency}
-          ><option value={1}>1 client</option><option value={8}
-            >8 clients</option
+        >{t("Concurrent clients")}<select bind:value={concurrency}
+          ><option value={1}>{t("1 client")}</option><option value={8}
+            >{t("8 clients")}</option
           ></select
         ></label
       >
       <label class="zoom"
-        ><input type="checkbox" bind:checked={zoom} /> High recall · 0.95–1.00</label
+        ><input type="checkbox" bind:checked={zoom} />
+        {t("High recall · 0.95–1.00")}</label
       >
       <details class="more-engines">
-        <summary>More engines</summary>
+        <summary>{t("More engines")}</summary>
         <div class="engine-options">
           {#each Object.entries(names).filter(([id]) => !DEFAULT_ENGINES.includes(id)) as [id, name]}
             <label
@@ -125,7 +128,7 @@
       <h3>{datasets[dataset]}</h3>
       <span>Apple M4 Max · macOS · k=10</span>
     </div>
-    <div class="shared-legend" role="group" aria-label="Latency engines">
+    <div class="shared-legend" role="group" aria-label={t("Latency engines")}>
       {#each legend as engine}<button
           type="button"
           aria-pressed={enabled.includes(engine)}
@@ -141,29 +144,30 @@
             {quantile.slice(0, 3).toUpperCase()}
             <span
               >{quantile === "p50_us"
-                ? "Median"
+                ? t("Median")
                 : quantile === "p95_us"
-                  ? "95th percentile"
-                  : "99th percentile"}</span
+                  ? t("95th percentile")
+                  : t("99th percentile")}</span
             >
           </h4>
           <LatencyChart {series} {quantile} {minRecall} targetRecall={target} />
         </div>{/each}
     </div>
     <p class="caption">
-      Lower is better · independent log latency axes · shared recall range.
-      Click the legend to hide or show engines. Lines join measured points; no
-      interpolation in comparisons. <span class="selection-key"
+      {t(
+        "Lower is better · independent log latency axes · shared recall range. Click the legend to hide or show engines. Lines join measured points; no interpolation in comparisons.",
+      )}
+      <span class="selection-key"
         ><i aria-hidden="true"></i>
-        Rings mark the table's selected settings.</span
+        {t("Rings mark the table's selected settings.")}</span
       >
-      Native USearch remains a single control point.
+      {t("Native USearch remains a single control point.")}
     </p>
     {#if outsideZoom.length}<p class="notice">
-        Selected settings outside this zoom: {outsideZoom
-          .map((s) => s.name)
-          .join(", ")}. Turn off high-recall zoom to see their markers; table
-        selections are unchanged.
+        {t("Selected settings outside this zoom:")}
+        {outsideZoom.map((s) => s.name).join(", ")}{t(
+          ". Turn off high-recall zoom to see their markers; table selections are unchanged.",
+        )}
       </p>{/if}
     {#if missing.length}<p class="notice">
         {#each missing as engine, i}{i ? " · " : ""}<strong
@@ -179,38 +183,39 @@
   </div>
   <div class="latency-notes">
     <details>
-      <summary>Timing protocol &amp; excluded measurements</summary>
+      <summary>{t("Timing protocol & excluded measurements")}</summary>
       <p>
-        Three rounds per setting, with at least 10,000 requests and one second
-        per included round; 30-second cap. P50/P95/P99 pool individual request
-        samples across rounds. Closed-loop clients issue their next query after
-        the previous one returns. This is not an open-loop service-load test.
+        {t(
+          "Three rounds per setting, with at least 10,000 requests and one second per included round; 30-second cap. P50/P95/P99 pool individual request samples across rounds. Closed-loop clients issue their next query after the previous one returns. This is not an open-loop service-load test.",
+        )}
       </p>
       <p>
-        Timing includes each Python-facing adapter, binding/GIL overhead and
-        result assembly. Loading, building, calibration, warmup and the
-        one-second cooldown are excluded. The figures are not HTTP or
-        pure-kernel latency. Processes ran at different times; these comparisons
-        are descriptive, not significance-tested.
+        {t(
+          "Timing includes each Python-facing adapter, binding/GIL overhead and result assembly. Loading, building, calibration, warmup and the one-second cooldown are excluded. The figures are not HTTP or pure-kernel latency. Processes ran at different times; these comparisons are descriptive, not significance-tested.",
+        )}
       </p>
       <p>
-        The main sweep contains {data.point_counts.qualified.toLocaleString(
-          "en-US",
-        )} qualified settings and {data.point_counts.undersampled} undersampled settings.
-        Qualified points from an otherwise incomplete job are retained. Failed/unsupported
-        jobs are excluded.
+        {t("The main sweep contains")}
+        {data.point_counts.qualified.toLocaleString("en-US")}
+        {t("qualified settings and")}
+        {data.point_counts.undersampled}
+        {t(
+          "undersampled settings. Qualified points from an otherwise incomplete job are retained. Failed/unsupported jobs are excluded.",
+        )}
       </p>
       <p>
-        {excluded.length} undersampled settings for this dataset, client count and
-        selected engines; excluded from the chart and comparisons.
+        {excluded.length}
+        {t(
+          "undersampled settings for this dataset, client count and selected engines; excluded from the chart and comparisons.",
+        )}
       </p>
       {#if excluded.length}<div class="table-scroll">
           <table>
             <thead
               ><tr
-                ><th>Engine</th><th>Effort</th><th>Recall</th><th
-                  >Requests per round</th
-                ></tr
+                ><th>{t("Engine")}</th><th>{t("Effort")}</th><th
+                  >{t("Recall")}</th
+                ><th>{t("Requests per round")}</th></tr
               ></thead
             ><tbody
               >{#each excluded as p}<tr
@@ -223,29 +228,28 @@
         </div>{/if}
     </details>
     <details>
-      <summary>USearch: separate the engine from the Python GIL</summary>
+      <summary>{t("USearch: separate the engine from the Python GIL")}</summary>
       <p>
-        A separate control uses the same graph, effort and installed serial
-        distance kernel within each dataset. IDs and distances were checked,
-        including concurrent parity. The native-GIL and native-no-GIL variants
-        share an adapter; their difference isolates GIL release more closely
-        than comparison with the stock Python wrapper.
+        {t(
+          "A separate control uses the same graph, effort and installed serial distance kernel within each dataset. IDs and distances were checked, including concurrent parity. The native-GIL and native-no-GIL variants share an adapter; their difference isolates GIL release more closely than comparison with the stock Python wrapper.",
+        )}
       </p>
       <p>
-        The native-no-GIL points cover three datasets and one effort each. They
-        retain a Python/ctypes request boundary and are not a complete recall
-        curve or a SIMD-optimized USearch upper bound. They are measured
-        separately from Orion.
+        {t(
+          "The native-no-GIL points cover three datasets and one effort each. They retain a Python/ctypes request boundary and are not a complete recall curve or a SIMD-optimized USearch upper bound. They are measured separately from Orion.",
+        )}
       </p>
       <div class="table-scroll">
         <table>
           <caption
-            >8 concurrent clients · all three rounds meet sampling requirements</caption
+            >{t(
+              "8 concurrent clients · all three rounds meet sampling requirements",
+            )}</caption
           ><thead
             ><tr
-              ><th>Dataset</th><th>Variant</th><th>Recall</th><th
-                >P50 / P95 / P99 (µs)</th
-              ></tr
+              ><th>{t("Dataset")}</th><th>{t("Variant")}</th><th
+                >{t("Recall")}</th
+              ><th>P50 / P95 / P99 (µs)</th></tr
             ></thead
           ><tbody
             >{#each data.control.filter((p) => p.concurrency === 8) as p}<tr
@@ -259,9 +263,9 @@
     </details>
     <div class="downloads">
       <a href={`${import.meta.env.BASE_URL}data/request-latency.json`} download
-        >Measurements &amp; coverage JSON ↓</a
+        >{t("Measurements & coverage JSON ↓")}</a
       ><a href={`${import.meta.env.BASE_URL}latency/latency-p99-c8.pdf`}
-        >P99 panel · PDF ↗</a
+        >{t("P99 panel · PDF ↗")}</a
       >
     </div>
   </div>

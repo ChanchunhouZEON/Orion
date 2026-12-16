@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { AtlasState } from "../../app/state.svelte";
   import type { SearchCurve } from "../../types";
   import EnginePanel from "../../components/EnginePanel.svelte";
@@ -28,7 +29,7 @@
   let series = $derived(
     searchSeries(
       shown,
-      (c) => c.label,
+      (c) => t(c.label),
       (c) => ablationColor(study, c.id),
     ),
   );
@@ -36,14 +37,16 @@
 
 {#snippet viewControls()}
   {#if study.referenceVariant}
-    <div class="segmented ablation-view" aria-label="Ablation display">
+    <div class="segmented ablation-view" aria-label={t("Ablation display")}>
       <button
         class:active={barView}
-        onclick={() => (atlas.ablationView = "bars")}>NDC & changes</button
+        onclick={() => (atlas.ablationView = "bars")}
+        >{t("NDC & changes")}</button
       >
       <button
         class:active={!barView}
-        onclick={() => (atlas.ablationView = "curves")}>QPS vs. recall</button
+        onclick={() => (atlas.ablationView = "curves")}
+        >{t("QPS vs. recall")}</button
       >
     </div>
   {/if}
@@ -57,24 +60,24 @@
     hideVisibility={barView}
   >
     {#snippet orionControls()}
-      <label class="field-label" for="ablation-study">Study</label>
+      <label class="field-label" for="ablation-study">{t("Study")}</label>
       <select
         id="ablation-study"
         value={study.id}
         onchange={(e) => atlas.selectStudy(e.currentTarget.value)}
       >
         {#each atlas.dataset.ablations as a}<option value={a.id}
-            >{a.label}</option
+            >{t(a.label)}</option
           >{/each}
       </select>
       {#if !barView}
-        <label class="field-label" for="ablation-arm">Variant</label>
+        <label class="field-label" for="ablation-arm">{t("Variant")}</label>
         <select
           id="ablation-arm"
           bind:value={atlas.armId}
           disabled={atlas.compare}
         >
-          {#each study.variants as a}<option value={a.id}>{a.label}</option
+          {#each study.variants as a}<option value={a.id}>{t(a.label)}</option
             >{/each}
         </select>
         <label class="visible-toggle compare-toggle"
@@ -82,7 +85,8 @@
             id="compare-ablations"
             type="checkbox"
             bind:checked={atlas.compare}
-          /> Compare all variants</label
+          />
+          {t("Compare all variants")}</label
         >
       {/if}
     {/snippet}
@@ -91,8 +95,8 @@
     <ChartPanel
       {atlas}
       {series}
-      title="Adaptive & early stop"
-      subtitle="8 threads · k = 10 · same-L comparison"
+      title={t("Adaptive & early stop")}
+      subtitle={t("8 threads · k = 10 · same-L comparison")}
       controls={viewControls}
     >
       <AblationMetrics {study} />
@@ -101,8 +105,8 @@
     <ChartPanel
       {atlas}
       {series}
-      title="Throughput & recall"
-      subtitle="8 threads · k = 10"
+      title={t("Throughput & recall")}
+      subtitle={t("8 threads · k = 10")}
       scale="log"
       controls={viewControls}
       plot={{

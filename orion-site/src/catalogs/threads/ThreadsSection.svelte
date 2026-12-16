@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { AtlasState } from "../../app/state.svelte";
   import type { Series } from "../../types";
   import EnginePanel from "../../components/EnginePanel.svelte";
@@ -19,7 +20,7 @@
         points: s.points.map((p) => ({
           x: p.threads,
           y: atlas.speedup ? p.qps / s.points[0].qps : p.qps,
-          detail: `${p.threads} threads · ${fmt(p.qps)} QPS · ${fmt(p.qps / s.points[0].qps, 2)}×`,
+          detail: `${p.threads} ${t("threads")} · ${fmt(p.qps)} QPS · ${fmt(p.qps / s.points[0].qps, 2)}×`,
         })),
       })),
   );
@@ -34,31 +35,33 @@
   <ChartPanel
     {atlas}
     {series}
-    title="Thread scalability"
-    subtitle={`k = ${profile.k} · L = ${profile.L} · fixed search list`}
+    title={t("Thread scalability")}
+    subtitle={`k = ${profile.k} · L = ${profile.L} · ${t("fixed search list")}`}
     scale="speedup"
     plot={{
       logarithmic: false,
       xMinimum: 1,
       target: null,
       xLabel: "Threads",
-      yLabel: atlas.speedup ? "Speedup vs. one thread" : "Queries / second ↑",
+      yLabel: atlas.speedup
+        ? t("Speedup vs. one thread")
+        : t("Queries / second ↑"),
     }}
   />
 </div>
 <section class="results-card">
   <div class="results-heading">
     <div>
-      <h3>Measurements</h3>
-      <p>Retained measurements from this study.</p>
+      <h3>{t("Measurements")}</h3>
+      <p>{t("Retained measurements from this study.")}</p>
     </div>
   </div>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>Threads</th>{#each series as s}<th
-              >{s.label} {atlas.speedup ? "speedup" : "QPS"}</th
+          ><th>{t("Threads")}</th>{#each series as s}<th
+              >{t(s.label)} {atlas.speedup ? t("speedup") : "QPS"}</th
             >{/each}</tr
         ></thead
       >

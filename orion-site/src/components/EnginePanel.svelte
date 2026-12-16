@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t, locale } from "../app/locale.svelte";
   import type { Snippet } from "svelte";
   import { sections, type AtlasState } from "../app/state.svelte";
   import type { Section } from "../types";
@@ -26,11 +27,14 @@
   );
 </script>
 
-<aside class="engine-panel" aria-label="Engine configurations">
+<aside class="engine-panel" aria-label={t("Engine configurations")}>
   <div class="panel-label">
-    ENGINES <span
+    {t("ENGINES")}
+    <span
       >{count}
-      {variants ? "variants" : `${mark}${count === 1 ? "" : "s"}`}</span
+      {variants
+        ? t("variants")
+        : `${t(mark)}${locale.current !== "en" || count === 1 ? "" : "s"}`}</span
     >
   </div>
   {#each engines as engine}
@@ -50,40 +54,49 @@
               checked={!atlas.hidden.includes(engine)}
               onchange={() => atlas.toggleEngine(engine)}
             />
-            Show {mark}{engine === "orion" &&
+            {`${t("Show")} ${t(mark)}`}{locale.current === "en" &&
+            engine === "orion" &&
             (atlas.compare || atlas.section === "cascades")
               ? "s"
               : ""}</label
           >{/if}
         {#if engine === "orion" && search}
-          <label class="field-label" for="orion-mode">Configuration</label>
+          <label class="field-label" for="orion-mode"
+            >{t("Configuration")}</label
+          >
           <select
             id="orion-mode"
             value={atlas.section}
             onchange={(e) =>
               atlas.selectSection(e.currentTarget.value as Section)}
           >
-            <option value="default">Default</option><option
+            <option value="default">{t("Default")}</option><option
               value="cascades"
-              disabled={!atlas.dataset.cascades.length}>Cascade</option
+              disabled={!atlas.dataset.cascades.length}>{t("Cascade")}</option
             ><option value="ablation" disabled={!atlas.dataset.ablations.length}
-              >Ablation study</option
+              >{t("Ablation study")}</option
             >
           </select>
           {#if orionControls}{@render orionControls()}{/if}
         {:else}<p class="small-note">
             {search
-              ? "One baseline curve"
-              : sections.find((s) => s.id === atlas.section)?.label}
+              ? t("One baseline curve")
+              : t(sections.find((s) => s.id === atlas.section)?.label ?? "")}
           </p>{/if}
       </div>
     </details>
   {/each}
   <p class="sidebar-note">
     {mark === "bar"
-      ? "Each bar represents one engine; toggle visibility to compare measurements."
+      ? t(
+          "Each bar represents one engine; toggle visibility to compare measurements.",
+        )
       : atlas.section === "cascades"
-        ? "Compare Orion recipes here; baseline engines can be enabled individually."
-        : "Default shows one curve per engine. Use Cascades and Ablation to compare Orion variants."}
+        ? t(
+            "Compare Orion recipes here; baseline engines can be enabled individually.",
+          )
+        : t(
+            "Default shows one curve per engine. Use Cascades and Ablation to compare Orion variants.",
+          )}
   </p>
 </aside>

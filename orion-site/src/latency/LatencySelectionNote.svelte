@@ -1,34 +1,35 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import type { Point } from "./model";
   let { target, point }: { target: number; point?: Point } = $props();
 </script>
 
-<aside aria-label="Understanding the selected settings">
+<aside aria-label={t("Understanding the selected settings")}>
   <div>
-    <h4>A recall floor, not a fixed recall</h4>
+    <h4>{t("A recall floor, not a fixed recall")}</h4>
     <p>
-      At recall ≥ {target.toFixed(2)}, the table chooses each engine's measured
-      setting with the lowest P50 among all qualified settings above that floor.
-      The same setting supplies P95 and P99. Its ring can sit farther right on
-      the curve; the table is not a comparison at exactly {target.toFixed(2)}.
+      {t("At recall ≥")}
+      {target.toFixed(2)}{t(
+        ", the table chooses each engine's measured setting with the lowest P50 among all qualified settings above that floor. The same setting supplies P95 and P99. Its ring can sit farther right on the curve; the table is not a comparison at exactly",
+      )}
+      {target.toFixed(2)}.
     </p>
     {#if point}<p class="example">
-        Orion here: <strong>recall {point.recall.toFixed(5)}</strong> · effort {point.effort}.
-        All three panels use this one setting; its rings appear when it is
-        within the view.
+        {t("Orion here:")}
+        <strong>{t("recall")} {point.recall.toFixed(5)}</strong>
+        {t("· effort")}
+        {point.effort}{t(
+          ". All three panels use this one setting; its rings appear when it is within the view.",
+        )}
       </p>{/if}
   </div>
   <div>
-    <h4>Why higher recall can have lower latency</h4>
+    <h4>{t("Why higher recall can have lower latency")}</h4>
     <p>
-      These timings include Python input and result handling, not just vector
-      search. With concurrent callers, short searches can compete to reacquire
-      the GIL. More native work may spread completions and reduce that
-      contention, even while search itself does more work. Separate GIL
-      diagnostics observed repeated waits, but do not establish the cause of
-      every dip in these curves. Scheduling and run-to-run variation also
-      matter.
+      {t(
+        "These timings include Python input and result handling, not just vector search. With concurrent callers, short searches can compete to reacquire the GIL. More native work may spread completions and reduce that contention, even while search itself does more work. Separate GIL diagnostics observed repeated waits, but do not establish the cause of every dip in these curves. Scheduling and run-to-run variation also matter.",
+      )}
     </p>
   </div>
 </aside>

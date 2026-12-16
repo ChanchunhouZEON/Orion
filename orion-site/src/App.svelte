@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "./app/locale.svelte";
   import { onMount } from "svelte";
   import { loadAtlas } from "./app/load";
   import { AtlasState } from "./app/state.svelte";
@@ -45,10 +46,12 @@
 </script>
 
 <svelte:head>
-  <title>Orion Astraeus · Admission-aware graph search</title>
+  <title>{t("Orion Astraeus · Admission-aware graph search")}</title>
   <meta
     name="description"
-    content="Explore how Orion combines adaptive Vamana-style graph traversal and scoring cascades, with controlled diagnostics and interactive recall–throughput benchmarks."
+    content={t(
+      "Explore how Orion combines adaptive Vamana-style graph traversal and scoring cascades, with controlled diagnostics and interactive recall–throughput benchmarks.",
+    )}
   />
 </svelte:head>
 <PageShell>
@@ -61,16 +64,19 @@
   <section id="atlas" aria-labelledby="atlas-title">
     <div class="home-heading atlas-intro">
       <div>
-        <p class="eyebrow">PERFORMANCE ATLAS</p>
-        <h2 id="atlas-title">Explore the measured frontier.</h2>
+        <p class="eyebrow">{t("PERFORMANCE ATLAS")}</p>
+        <h2 id="atlas-title">{t("Explore the measured frontier.")}</h2>
       </div>
       <p>
-        Compare engines, compose cascades, and inspect the tradeoffs at your
-        recall target.
+        {t(
+          "Compare engines, compose cascades, and inspect the tradeoffs at your recall target.",
+        )}
       </p>
     </div>
-    {#if error}<p role="alert" class="error">{error}. Reload to try again.</p>
-    {:else if !atlas}<p role="status">Loading measurements…</p>
+    {#if error}<p role="alert" class="error">
+        {error}{t(". Reload to try again.")}
+      </p>
+    {:else if !atlas}<p role="status">{t("Loading measurements…")}</p>
     {:else}
       <AtlasNavigation {atlas} />
       {#if atlas.section === "default"}<DefaultSection {atlas} />
@@ -83,8 +89,10 @@
   </section>
   {#if LatencySection}<LatencySection />
   {:else}<section id="latency" class="home-section">
-      <h2>Request latency</h2>
-      {#if latencyError}<p role="alert">{latencyError}. Reload to try again.</p>
-      {:else}<p role="status">Loading latency measurements…</p>{/if}
+      <h2>{t("Request latency")}</h2>
+      {#if latencyError}<p role="alert">
+          {latencyError}{t(". Reload to try again.")}
+        </p>
+      {:else}<p role="status">{t("Loading latency measurements…")}</p>{/if}
     </section>{/if}
 </PageShell>

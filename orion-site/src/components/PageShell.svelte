@@ -1,24 +1,36 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { chineseName, locale, t } from "../app/locale.svelte";
   import type { Snippet } from "svelte";
   let { children }: { children: Snippet } = $props();
+  $effect(() => {
+    document.documentElement.lang = locale.current;
+  });
 </script>
 
 <header class="masthead">
   <a class="brand" href="https://github.com/ChanchunhouZEON/Orion"
     ><img
       src={`${import.meta.env.BASE_URL}orion-astraeus.svg`}
-      alt="Orion dragon emblem"
+      alt={t("Orion dragon emblem")}
     /><span>ORION <span class="brand-sub">ASTRAEUS</span></span></a
   >
-  <nav aria-label="Project">
-    <a href="#graph-search">Method</a><a href="#atlas">Benchmarks</a><a
-      href="#latency">Latency</a
-    >
-    <a href="https://github.com/ChanchunhouZEON/Orion">Source ↗</a><a
-      href="https://github.com/ChanchunhouZEON/Orion-Explorer">Explorer ↗</a
+  <nav aria-label={t("Project")}>
+    <a href="#graph-search">{t("Method")}</a><a href="#atlas"
+      >{t("Benchmarks")}</a
+    ><a href="#latency">{t("Latency")}</a>
+    <a href="https://github.com/ChanchunhouZEON/Orion">{t("Source ↗")}</a><a
+      href="https://github.com/ChanchunhouZEON/Orion-Explorer"
+      >{t("Explorer ↗")}</a
     >
   </nav>
+  <button
+    class="language"
+    type="button"
+    lang={locale.current === "en" ? "zh-CN" : "en"}
+    onclick={() => locale.toggle()}
+    >{locale.current === "en" ? chineseName : "English"}</button
+  >
 </header>
 <main>
   {@render children()}
@@ -38,6 +50,6 @@
       </svg>
       <span>ORION <span class="footer-astraeus">ASTRAEUS</span></span>
     </div>
-    <p class="footer-motto">Navigate the vector universe.</p>
+    <p class="footer-motto">{t("Navigate the vector universe.")}</p>
   </footer>
 </main>

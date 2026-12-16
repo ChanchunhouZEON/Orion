@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import data from "../../public/data/request-latency.json";
   import { select, QUANTILES, type Point } from "./model";
   let {
@@ -47,7 +48,7 @@
 </script>
 
 <div class="threshold-heading">
-  <h3>Selected settings above your recall floor</h3>
+  <h3>{t("Selected settings above your recall floor")}</h3>
   <label
     >Recall@10 ≥ <select bind:value={target}
       >{#each data.targets as value}<option {value}>{value.toFixed(2)}</option
@@ -56,19 +57,20 @@
   >
 </div>
 <p class="caption">
-  Lowest qualified pooled P50 among settings meeting the recall floor; P95/P99
-  use the same setting. Rings on the charts mark these actual recalls, not the
-  floor itself. Ratios = baseline / Orion; above 1 favors Orion.
+  {t(
+    "Lowest qualified pooled P50 among settings meeting the recall floor; P95/P99 use the same setting. Rings on the charts mark these actual recalls, not the floor itself. Ratios = baseline / Orion; above 1 favors Orion.",
+  )}
 </p>
 {#if engines.length}
   <p class="mobile-table-hint">
-    Scroll the table horizontally for all percentiles →
+    {t("Scroll the table horizontally for all percentiles →")}
   </p>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>Engine</th><th>Effort</th><th>Actual recall</th
+          ><th>{t("Engine")}</th><th>{t("Effort")}</th><th
+            >{t("Actual recall")}</th
           >{#each QUANTILES as q}<th>{q.slice(0, 3).toUpperCase()} (µs)</th
             >{/each}</tr
         ></thead
@@ -78,7 +80,7 @@
             <th scope="row">{names[row.engine]}</th>
             {#if row.point}
               <td
-                title={`${row.point.requests.toLocaleString("en-US")} pooled requests`}
+                title={`${row.point.requests.toLocaleString("en-US")} ${t("pooled requests")}`}
                 >{row.point.effort}</td
               ><td>{row.point.recall.toFixed(5)}</td>
               {#each QUANTILES as q}<td
@@ -91,34 +93,37 @@
                       class:orion-lower={ratio >= 1}
                       class:baseline-lower={ratio < 1}
                       title={ratio >= 1
-                        ? "Orion has lower latency"
-                        : "Baseline has lower latency"}
+                        ? t("Orion has lower latency")
+                        : t("Baseline has lower latency")}
                       >{ratio.toFixed(2)}×</small
                     >
                   {/if}
                 </td>{/each}
-            {:else}<td colspan="5">No qualified point at this threshold</td
+            {:else}<td colspan="5"
+                >{t("No qualified point at this threshold")}</td
               >{/if}
           </tr>{/each}</tbody
       >
     </table>
   </div>
 {:else}<p class="caption empty">
-    Select an engine in the legend to show its measurements.
+    {t("Select an engine in the legend to show its measurements.")}
   </p>{/if}
 <details class="aggregate-details">
-  <summary>Across common datasets · geometric means</summary>
+  <summary>{t("Across common datasets · geometric means")}</summary>
   <p class="caption">
-    Separate from {datasets[dataset]}. Coverage varies by engine and threshold;
-    this is not a ranking across baselines. Orion remains the reference when
-    hidden.
+    {t("Separate from")}
+    {datasets[dataset]}{t(
+      ". Coverage varies by engine and threshold; this is not a ranking across baselines. Orion remains the reference when hidden.",
+    )}
   </p>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>Baseline</th><th>Datasets</th><th>P50 ratio</th><th>P95 ratio</th
-          ><th>P99 ratio</th></tr
+          ><th>{t("Baseline")}</th><th>{t("Datasets")}</th><th
+            >{t("P50 ratio")}</th
+          ><th>{t("P95 ratio")}</th><th>{t("P99 ratio")}</th></tr
         ></thead
       >
       <tbody
@@ -129,7 +134,8 @@
             >
             {#if a.ratios}{#each QUANTILES as q}<td
                   >{a.ratios[q].toFixed(2)}×</td
-                >{/each}{:else}<td colspan="3">No common qualified datasets</td
+                >{/each}{:else}<td colspan="3"
+                >{t("No common qualified datasets")}</td
               >{/if}
           </tr>{/each}</tbody
       >

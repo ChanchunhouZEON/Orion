@@ -223,3 +223,22 @@ clients without JavaScript can read the same examples as repository users.
 Keep links under the project subpath for site assets. Check new library links
 against the published branch before deploying. The install examples and their
 version pins live in `docs/quickstart.md` on `main`.
+
+## Language and hosting
+
+The header switches between English and Simplified Chinese without reloading
+the page or resetting the current chart. Share a specific view using
+`?lang=zh-CN#atlas` or `?lang=en#latency`. An explicit query parameter takes
+priority over the saved language, followed by the host default (Chinese on
+`cn.` hosts, English elsewhere). Only a manual selection changes the saved
+preference. Storage is local to each origin.
+
+Keep English UI copy and the keys in `src/app/zh-CN.json` in sync. Translate
+presentation labels only. Dataset identifiers, measurements and download files
+are shared across languages.
+
+The production build serves scripts, fonts, stylesheets, the logo, chart data
+and the latency PDF from the same origin. Source and Explorer links navigate
+to GitHub on demand. The external documentation references in `public/llms.txt`
+are not loaded by the page. Use `npm run build -- --base /` for a standalone
+domain or the existing Pages workflow for project subpaths.

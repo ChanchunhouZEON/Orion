@@ -941,3 +941,26 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+.masthead nav { align-items: center; margin-left: auto; }
+.masthead .language {
+  color: var(--blue);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  margin-left: 24px;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 13px;
+  white-space: nowrap;
+}
+.masthead .language:hover { border-color: currentColor; }
+html[lang="zh-CN"] body {
+  font-family: "Geist Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+html[lang="zh-CN"] :is(h1,h2,h3,.eyebrow,.story-kicker) { letter-spacing: normal; line-height: 1.3; }
+@media (max-width: 760px) {
+  .masthead { height: auto; padding-block: 14px; flex-wrap: wrap; gap: 12px; }
+  .masthead nav { order: 3; width: 100%; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .masthead .language { margin-left: auto; font-size: 12px; }
+}

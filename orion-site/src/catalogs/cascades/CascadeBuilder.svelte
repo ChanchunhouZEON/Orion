@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { Dataset } from "../../types";
   import {
     findCascade,
@@ -22,6 +23,7 @@
   const stages: Stage[] = ["prefilter", "admission", "rerank"];
   let changes = $state<Partial<Record<Stage, string>>>({});
   let message = $state("");
+  let recipe = $state("");
   let initial = $derived(
     dataset.cascades.find((c) => c.id === dataset.defaultRecipe) ||
       dataset.cascades[0],
@@ -40,7 +42,8 @@
     const result = addCascadeSelection(dataset.cascades, selectedIds, draft);
     if (result.status === "added") {
       onchange(result.ids);
-      message = `Added ${recipeLabel(candidate)}.`;
+      message = "Added";
+      recipe = recipeLabel(candidate);
     } else
       message =
         result.status === "duplicate"
@@ -50,10 +53,10 @@
 </script>
 
 <div class="cascade-builder">
-  <form onsubmit={submit} aria-label="Add cascade combination">
-    <h4>Add a combination</h4>
+  <form onsubmit={submit} aria-label={t("Add cascade combination")}>
+    <h4>{t("Add a combination")}</h4>
     {#each stages as stage}
-      <label class="field-label" for={`cascade-${stage}`}>{stage}</label>
+      <label class="field-label" for={`cascade-${stage}`}>{t(stage)}</label>
       <select
         id={`cascade-${stage}`}
         value={draft[stage]}
@@ -63,38 +66,41 @@
         }}
       >
         {#each [...new Set(dataset.cascades.map((c) => c[stage]))] as value}<option
-            {value}>{formatStage(value)}</option
+            {value}>{t(formatStage(value))}</option
           >{/each}
       </select>
     {/each}
     <p id="cascade-availability" class="form-note">
       {!candidate
-        ? "No measured data for this combination. Select different stages."
+        ? t("No measured data for this combination. Select different stages.")
         : alreadyAdded
-          ? "Already added. Change a stage to compare another combination."
-          : "Measured combination available. Add it to overlay its curve."}
+          ? t("Already added. Change a stage to compare another combination.")
+          : t("Measured combination available. Add it to overlay its curve.")}
     </p>
     <button
       class="add-combination"
       type="submit"
       disabled={!candidate || alreadyAdded}
       aria-describedby="cascade-availability"
-      >{alreadyAdded ? "Already added" : "+ Add to chart"}</button
+      >{alreadyAdded ? t("Already added") : t("+ Add to chart")}</button
     >
   </form>
-  <p class="form-status" role="status">{message}</p>
+  <p class="form-status" role="status">
+    {t(message)}{#if message === "Added" || message === "Removed"}
+      {t(recipe)}.{/if}
+  </p>
   <div class="combination-heading">
-    <h4>Added combinations <span>({selectedIds.length})</span></h4>
+    <h4>{t("Added combinations")} <span>({selectedIds.length})</span></h4>
     <button
       type="button"
       disabled={!selectedIds.length}
       onclick={() => {
         onchange([]);
         message = "All combinations removed.";
-      }}>Clear all</button
+      }}>{t("Clear all")}</button
     >
   </div>
-  <div class="combination-list" aria-label="Added cascade combinations">
+  <div class="combination-list" aria-label={t("Added cascade combinations")}>
     {#each selectedIds as id (id)}
       {@const c = dataset.cascades.find((c) => c.id === id)}
       {#if c}<article
@@ -104,26 +110,29 @@
           <div class="combination-title">
             <span
               >{c.id === dataset.defaultRecipe
-                ? "Default"
-                : "Orion cascade"}</span
+                ? t("Default")
+                : t("Orion cascade")}</span
             ><button
               type="button"
-              aria-label={`Remove ${recipeLabel(c)}`}
+              aria-label={`${t("Remove")} ${t(recipeLabel(c))}`}
               onclick={() => {
                 onchange(selectedIds.filter((selected) => selected !== id));
-                message = `Removed ${recipeLabel(c)}.`;
-              }}>Remove</button
+                message = "Removed";
+                recipe = recipeLabel(c);
+              }}>{t("Remove")}</button
             >
           </div>
           <dl>
             {#each stages as stage}<div>
-                <dt>{stage}</dt>
-                <dd>{formatStage(c[stage])}</dd>
+                <dt>{t(stage)}</dt>
+                <dd>{t(formatStage(c[stage]))}</dd>
               </div>{/each}
           </dl>
         </article>{/if}
     {:else}<p class="small-note">
-        No combinations added. Choose the three stages above and add a curve.
+        {t(
+          "No combinations added. Choose the three stages above and add a curve.",
+        )}
       </p>{/each}
   </div>
 </div>

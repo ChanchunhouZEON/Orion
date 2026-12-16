@@ -264,3 +264,24 @@ test("loader supports a hosting subdirectory and reports missing datasets", asyn
     /Cannot load sift/,
   );
 });
+
+test("switching language preserves Atlas state and renders translated controls", async () => {
+  const { locale, t } = await server.ssrLoadModule("/src/app/locale.svelte.ts");
+  const atlas = new AtlasState(catalog, datasets);
+  atlas.target = 0.98;
+  const english = html(atlas);
+  locale.toggle();
+  try {
+    assert.equal(locale.current, "zh-CN");
+    for (const id of Object.keys(modules)) {
+      atlas.selectSection(id);
+      assert.ok(html(atlas).includes(t("Measurement notes & protocol")), id);
+    }
+    atlas.selectSection("default");
+    assert.ok(html(atlas).includes(t("Recall target")));
+    assert.equal(atlas.target, 0.98);
+  } finally {
+    locale.toggle();
+  }
+  assert.equal(html(atlas), english);
+});

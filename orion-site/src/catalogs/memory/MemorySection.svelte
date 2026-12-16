@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { AtlasState } from "../../app/state.svelte";
   import type { Series } from "../../types";
   import EnginePanel from "../../components/EnginePanel.svelte";
@@ -31,14 +32,14 @@
   <ChartPanel
     {atlas}
     {series}
-    title="Index allocation"
-    subtitle="Peak index bytes above loaded inputs"
+    title={t("Index allocation")}
+    subtitle={t("Peak index bytes above loaded inputs")}
     plot={{
       mode: "bars",
       logarithmic: false,
       xMinimum: 0,
       target: null,
-      yLabel: "Peak allocation (GiB) ↓",
+      yLabel: t("Peak allocation (GiB) ↓"),
       inlineLabel: null,
     }}
   />
@@ -46,25 +47,24 @@
 <section class="results-card">
   <div class="results-heading">
     <div>
-      <h3>Measurements</h3>
-      <p>Retained measurements from this study.</p>
+      <h3>{t("Measurements")}</h3>
+      <p>{t("Retained measurements from this study.")}</p>
     </div>
   </div>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>Engine</th><th>Peak index allocation (GiB) ↓</th><th
-            >Retained index allocation (GiB)</th
-          ></tr
+          ><th>{t("Engine")}</th><th>{t("Peak index allocation (GiB) ↓")}</th
+          ><th>{t("Retained index allocation (GiB)")}</th></tr
         ></thead
       >
       <tbody
         >{#each series as s}<tr class:orion-row={s.engine === "orion"}
-            ><td>{s.label}</td><td>{fmt(s.points[0].y, 3)}</td><td
+            ><td>{t(s.label)}</td><td>{fmt(s.points[0].y, 3)}</td><td
               >{s.engine === "orion"
                 ? fmt(profile.orion.retainedBytes / 2 ** 30, 3)
-                : "Not measured"}</td
+                : t("Not measured")}</td
             ></tr
           >{/each}</tbody
       >

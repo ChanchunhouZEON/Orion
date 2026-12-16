@@ -1,5 +1,6 @@
 // Copyright (c) Chanchunhou. All rights reserved.
 // Licensed under the MIT License.
+import { t } from "../app/locale.svelte";
 import type { Catalog, Dataset, SearchCurve, Series } from "../types";
 export const fmt = (n: number, decimals = 0) =>
   n.toLocaleString("en-US", { maximumFractionDigits: decimals });
@@ -26,7 +27,7 @@ export function searchSeries(
     points: c.points.map((p) => ({
       x: p.recall,
       y: p.qps,
-      detail: `Recall ${p.recall.toFixed(5)} · ${fmt(p.qps)} QPS${p.L !== undefined ? ` · L=${p.L}` : p.Q !== undefined ? ` · Q=${p.Q}` : ""}`,
+      detail: `${t("Recall")} ${p.recall.toFixed(5)} · ${fmt(p.qps)} QPS${p.L !== undefined ? ` · L=${p.L}` : p.Q !== undefined ? ` · Q=${p.Q}` : ""}`,
     })),
   }));
 }

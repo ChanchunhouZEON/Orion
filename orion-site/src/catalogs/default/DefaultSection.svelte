@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { AtlasState } from "../../app/state.svelte";
   import type { SearchCurve } from "../../types";
   import EnginePanel from "../../components/EnginePanel.svelte";
@@ -34,23 +35,25 @@
   >
     {#snippet orionControls()}<p class="small-note">
         {dataset.defaultRecipe
-          ? recipeLabel(
-              dataset.cascades.find((c) => c.id === dataset.defaultRecipe),
+          ? t(
+              recipeLabel(
+                dataset.cascades.find((c) => c.id === dataset.defaultRecipe),
+              ),
             )
-          : "Native u8 · exact admission"}
+          : t("Native u8 · exact admission")}
       </p>{/snippet}
   </EnginePanel>
   <ChartPanel
     {atlas}
     {series}
-    title="Throughput & recall"
-    subtitle="8 threads · k = 10"
+    title={t("Throughput & recall")}
+    subtitle={t("8 threads · k = 10")}
     scale="log"
     plot={{
       logarithmic: atlas.logarithmic,
       target: atlas.target,
       xMinimum: 0.5,
-      yLabel: "Queries / second ↑",
+      yLabel: t("Queries / second ↑"),
     }}
   />
 </div>

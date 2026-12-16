@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { AtlasState } from "../../app/state.svelte";
   import type { SearchCurve } from "../../types";
   import EnginePanel from "../../components/EnginePanel.svelte";
@@ -56,8 +57,8 @@
   <ChartPanel
     {atlas}
     {series}
-    title="Throughput & recall"
-    subtitle="8 threads · k = 10"
+    title={t("Throughput & recall")}
+    subtitle={t("8 threads · k = 10")}
     scale="log"
     plot={{
       logarithmic: atlas.logarithmic,
@@ -65,48 +66,51 @@
       xMinimum: atlas.cascadeMinimum,
       frontier: !atlas.allCascadePoints,
       scatterOnly: atlas.allCascadePoints,
-      yLabel: "Queries / second ↑",
+      yLabel: t("Queries / second ↑"),
     }}
   >
     {#snippet controls()}
       <div class="chart-range-controls">
-        <div class="segmented" aria-label="Cascade recall range">
+        <div class="segmented" aria-label={t("Cascade recall range")}>
           {#each [0.9, 0.95, 0.98, 0] as r}<button
               class:active={atlas.cascadeMinimum === r}
               aria-pressed={atlas.cascadeMinimum === r}
               onclick={() => (atlas.cascadeMinimum = r)}
-              >{r === 0 ? "Full range" : `${r.toFixed(2)}–1.00`}</button
+              >{r === 0 ? t("Full range") : `${r.toFixed(2)}–1.00`}</button
             >{/each}
         </div>
         <label class="compact-toggle"
-          ><input type="checkbox" bind:checked={atlas.allCascadePoints} /> All measured
-          points</label
+          ><input type="checkbox" bind:checked={atlas.allCascadePoints} />
+          {t("All measured points")}</label
         >
       </div>
       <p class="chart-caption">
         {atlas.allCascadePoints
-          ? "Every measured point; no connecting lines."
-          : "Measured Pareto frontier: points that are not beaten in both recall and QPS."}
-        The QPS axis fits the visible recall range.
+          ? t("Every measured point; no connecting lines.")
+          : t(
+              "Measured Pareto frontier: points that are not beaten in both recall and QPS.",
+            )}
+        {t("The QPS axis fits the visible recall range.")}
       </p>
       {#if shown.some((c) => c.engine === "orion" && c.id.includes("__pq-"))}<p
           class="chart-caption"
         >
-          PQ + exact reranks at most 20 candidates (k=10); increasing L does not
-          increase this budget. Exact refers to rerank precision, not exhaustive
-          search.
+          {t(
+            "PQ + exact reranks at most 20 candidates (k=10); increasing L does not increase this budget. Exact refers to rerank precision, not exhaustive search.",
+          )}
         </p>{/if}
       {#if outsideZoom.length}<details class="range-note">
           <summary
-            >{outsideZoom.length} selected {outsideZoom.length === 1
-              ? "curve does"
-              : "curves do"} not reach this range</summary
+            >{outsideZoom.length}
+            {t("selected")}
+            {outsideZoom.length === 1 ? t("curve does") : t("curves do")}
+            {t("not reach this range")}</summary
           >{#each outsideZoom as c}<p>
               {c.engine === "orion"
                 ? c.label
-                : engineName(atlas.catalog, c.engine)} · max recall {Math.max(
-                ...c.points.map((p) => p.recall),
-              ).toFixed(5)}
+                : engineName(atlas.catalog, c.engine)}
+              {t("· max recall")}
+              {Math.max(...c.points.map((p) => p.recall)).toFixed(5)}
             </p>{/each}
         </details>{/if}
     {/snippet}

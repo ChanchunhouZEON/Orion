@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import diagnostics from "../../public/data/search-diagnostics.json";
   let selected = $state("sift");
   let sample = $derived(diagnostics.datasets.find((d) => d.id === selected)!);
@@ -17,42 +18,51 @@
 <section id="admission" class="home-section" aria-labelledby="admission-title">
   <div class="home-heading">
     <div>
-      <p class="eyebrow">OBSERVE THE SEARCH</p>
-      <h2 id="admission-title">When does exploration stop paying off?</h2>
+      <p class="eyebrow">{t("OBSERVE THE SEARCH")}</p>
+      <h2 id="admission-title">
+        {t("When does exploration stop paying off?")}
+      </h2>
     </div>
-    <p>Admission history supplies a signal for changing the search phase.</p>
+    <p>
+      {t("Admission history supplies a signal for changing the search phase.")}
+    </p>
   </div>
   <div class="signal-grid">
     <div class="signal-definition">
-      <h3>Count productive steps.</h3>
+      <h3>{t("Count productive steps.")}</h3>
       <p>
-        A step is admission-positive if at least one candidate passes the
-        admission cutoff. Average these binary events over a recent window.
+        {t(
+          "A step is admission-positive if at least one candidate passes the admission cutoff. Average these binary events over a recent window.",
+        )}
       </p>
       <div
         class="binary-window"
-        aria-label="Example window: 1, 0, 0, 1, 0. Two admission-positive steps out of five."
+        aria-label={t(
+          "Example window: 1, 0, 0, 1, 0. Two admission-positive steps out of five.",
+        )}
       >
         {#each [1, 0, 0, 1, 0] as value}<span class:positive={value === 1}
             >{value}</span
           >{/each}<strong>2/5</strong>
       </div>
       <p>
-        With W=5, this example gives an admission rate of 0.4. It counts <strong
-          >steps</strong
-        >, not the fraction of accepted neighbors.
+        {t("With W=5, this example gives an admission rate of 0.4. It counts")}
+        <strong>{t("steps")}</strong>{t(
+          ", not the fraction of accepted neighbors.",
+        )}
       </p>
       <p>
-        Low activity suggests refinement. Renewed activity restores navigation.
-        A separate zero-admission streak controls early exit.
+        {t(
+          "Low activity suggests refinement. Renewed activity restores navigation. A separate zero-admission streak controls early exit.",
+        )}
       </p>
-      <a class="text-action" href="#mechanism">See the phase switch ↓</a>
+      <a class="text-action" href="#mechanism">{t("See the phase switch ↓")}</a>
     </div>
     <article class="story-card signal-chart">
       <div
         class="phase-control"
         role="group"
-        aria-label="Admission diagnostic dataset"
+        aria-label={t("Admission diagnostic dataset")}
       >
         {#each diagnostics.datasets as d}<button
             aria-pressed={selected === d.id}
@@ -62,7 +72,7 @@
       <svg
         viewBox="0 0 650 285"
         role="img"
-        aria-label={`${sample.label} historical aggregate admission-rate curve over ${rates.length} recorded steps. Calibration threshold ${calibration.threshold.toFixed(3)}. 100,000 base vectors.`}
+        aria-label={`${sample.label} ${t("historical aggregate admission-rate curve")} · ${rates.length} ${t("steps")} · ${t("Calibration threshold")} ${calibration.threshold.toFixed(3)} · ${t("100,000 base vectors")}`}
       >
         {#each [0, 0.25, 0.5, 0.75, 1] as tick}<line
             x1="52"
@@ -78,10 +88,10 @@
             y="252"
             text-anchor="middle">{tick}</text
           >{/each}
-        <text x="52" y="18">Admission rate (aggregated)</text><text
+        <text x="52" y="18">{t("Admission rate (aggregated)")}</text><text
           x="335"
           y="277"
-          text-anchor="middle">Search step</text
+          text-anchor="middle">{t("Search step")}</text
         >
         <!-- Clip the area at τ so every crossing follows the measured polyline,
              including any later rise above the threshold. -->
@@ -126,28 +136,24 @@
         >
       </svg>
       <p class="evidence-caption">
-        <strong>{sample.label} · 100K base subset</strong> · historical calibration
-        diagnostic · shaded area: above τ
+        <strong>{sample.label} {t("· 100K base subset")}</strong>
+        {t("· historical calibration diagnostic · shaded area: above τ")}
       </p>
       <details class="evidence-details">
-        <summary>How to read this signal</summary>
+        <summary>{t("How to read this signal")}</summary>
         <p>
-          The historical diagnostic first measures admission-positive fractions
-          across queries still active at each step, then smooths those fractions
-          across neighboring steps. This recorded calibration curve is not an
-          individual query’s sliding-window trace. Crossing the threshold here
-          does not mean all individual queries switch at that step. These
-          historical 100K runs are separate from the full-dataset throughput
-          sweeps below.
+          {t(
+            "The historical diagnostic first measures admission-positive fractions across queries still active at each step, then smooths those fractions across neighboring steps. This recorded calibration curve is not an individual query’s sliding-window trace. Crossing the threshold here does not mean all individual queries switch at that step. These historical 100K runs are separate from the full-dataset throughput sweeps below.",
+          )}
         </p>
         <p>
-          Calibration uses unlabeled queries. GloVe-25’s historical file records
-          its padded 32-dimensional layout. Query counts and beam width are not
-          recorded in these calibration JSON files and are not inferred here.
+          {t(
+            "Calibration uses unlabeled queries. GloVe-25’s historical file records its padded 32-dimensional layout. Query counts and beam width are not recorded in these calibration JSON files and are not inferred here.",
+          )}
         </p>
         <a
           href={`${import.meta.env.BASE_URL}data/search-diagnostics.json`}
-          download>Download signal and zone data ↓</a
+          download>{t("Download signal and zone data ↓")}</a
         >
       </details>
     </article>

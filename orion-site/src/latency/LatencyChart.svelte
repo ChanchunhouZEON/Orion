@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import { ticks, type Point, type Quantile } from "./model";
   let {
     series,
@@ -48,7 +49,7 @@
 <svg
   viewBox="0 0 360 265"
   role="img"
-  aria-label={`${quantile.slice(0, 3).toUpperCase()} request latency versus recall`}
+  aria-label={`${quantile.slice(0, 3).toUpperCase()} ${t("request latency versus recall")}`}
 >
   {#if rows.length}
     {#each axis as tick}
@@ -80,10 +81,13 @@
           stroke-width=".7"
         >
           <title
-            >{s.name} · recall {p.recall.toFixed(5)} · effort {p.effort} · {quantile
-              .slice(0, 3)
-              .toUpperCase()}
-            {p[quantile].toFixed(2)} µs · {p.requests.toLocaleString("en-US")} requests</title
+            >{s.name}
+            {t("· recall")}
+            {p.recall.toFixed(5)}
+            {t("· effort")}
+            {p.effort} · {quantile.slice(0, 3).toUpperCase()}
+            {p[quantile].toFixed(2)} µs · {p.requests.toLocaleString("en-US")}
+            {t("requests")}</title
           >
         </circle>
       {/each}
@@ -99,10 +103,13 @@
           data-selected-value={p[quantile]}
         >
           <title
-            >{s.name} · table selection for recall ≥ {targetRecall.toFixed(2)} · actual
-            recall {p.recall.toFixed(5)} · effort {p.effort} · {quantile
-              .slice(0, 3)
-              .toUpperCase()}
+            >{s.name}
+            {t("· table selection for recall ≥")}
+            {targetRecall.toFixed(2)}
+            {t("· actual recall")}
+            {p.recall.toFixed(5)}
+            {t("· effort")}
+            {p.effort} · {quantile.slice(0, 3).toUpperCase()}
             {p[quantile].toFixed(2)} µs</title
           >
           <circle cx={x(p.recall)} cy={y(p[quantile])} r="7.5" fill="white" />
@@ -120,7 +127,7 @@
     {/each}
   {:else}
     <text x="180" y="125" text-anchor="middle"
-      >No qualified measurements in this range</text
+      >{t("No qualified measurements in this range")}</text
     >
   {/if}
 </svg>

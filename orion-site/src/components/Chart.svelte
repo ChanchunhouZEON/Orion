@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import { lineMidpoint, chartSeries } from "../model/selection.mjs";
   import type { Series } from "../types";
   let {
@@ -108,16 +109,16 @@
 <div class="plot" bind:clientWidth={width}>
   {#if !all.length}<div class="empty-state">
       {valid.length
-        ? "No measurements in this recall range. Choose a wider range."
-        : "Select a configuration to display its measurements."}
+        ? t("No measurements in this recall range. Choose a wider range.")
+        : t("Select a configuration to display its measurements.")}
     </div>
   {:else}
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={`${yLabel} versus ${xLabel}. Exact values appear in the table below.`}
+      aria-label={`${t(yLabel)} ${t("versus")} ${t(xLabel)}. ${t("Exact values appear in the table below.")}`}
     >
-      <title>{yLabel} versus {xLabel}</title>
+      <title>{`${t(yLabel)} ${t("versus")} ${t(xLabel)}`}</title>
       {#each yTicks as val}
         <line
           x1={pad.left}
@@ -139,12 +140,12 @@
           >
         {/each}
       {/if}
-      <text x={pad.left} y="16" class="axis-title">{yLabel}</text>
+      <text x={pad.left} y="16" class="axis-title">{t(yLabel)}</text>
       {#if mode === "line"}<text
           x={(width + pad.left - pad.right) / 2}
           y={height - 5}
           text-anchor="middle"
-          class="axis-title">{xLabel}</text
+          class="axis-title">{t(xLabel)}</text
         >{/if}
       {#if target !== null && target >= minX && target <= maxX}
         <line
@@ -176,7 +177,7 @@
               fill={s.color}
               tabindex="0"
               role="button"
-              aria-label={`${s.label}, ${xLabel} ${p.x}, ${yLabel} ${p.y}`}
+              aria-label={`${t(s.label)}, ${t(xLabel)} ${p.x}, ${t(yLabel)} ${p.y}`}
               onpointerenter={() =>
                 (hover = {
                   label: s.label,
@@ -224,7 +225,7 @@
           <text
             x={bx + cell * 0.3}
             y={height - pad.bottom + 24}
-            text-anchor="middle">{s.label}</text
+            text-anchor="middle">{t(s.label)}</text
           >
         {/if}
       {/each}
@@ -236,7 +237,7 @@
             Math.min(width - pad.right - 28, midpoint.x),
           )}
           y={Math.max(pad.top + 13, midpoint.y - 10)}
-          text-anchor="middle">{inlineLabel}</text
+          text-anchor="middle">{t(inlineLabel)}</text
         >
       {/if}
     </svg>
@@ -244,7 +245,7 @@
         class="point-tooltip"
         style={`left:${Math.max(0, hover.x)}px;top:${Math.max(0, hover.y)}px`}
       >
-        <strong>{hover.label}</strong><span>{hover.detail}</span>
+        <strong>{t(hover.label)}</strong><span>{hover.detail}</span>
       </div>{/if}
   {/if}
 </div>

@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import type { AtlasState } from "../app/state.svelte";
   import type { SearchCurve } from "../types";
   import { bestMeasured } from "../model/selection.mjs";
@@ -18,14 +19,15 @@
 <section class="results-card">
   <div class="results-heading">
     <div>
-      <h3>At your recall target</h3>
-      <p>Fastest measured point meeting the target. No interpolation.</p>
+      <h3>{t("At your recall target")}</h3>
+      <p>{t("Fastest measured point meeting the target. No interpolation.")}</p>
     </div>
-    <div class="segmented" aria-label="Recall target">
-      {#each [0.95, 0.98, 0.99] as t}<button
-          class:active={atlas.target === t}
-          aria-pressed={atlas.target === t}
-          onclick={() => (atlas.target = t)}>≥ {t.toFixed(2)}</button
+    <div class="segmented" aria-label={t("Recall target")}>
+      {#each [0.95, 0.98, 0.99] as threshold}<button
+          class:active={atlas.target === threshold}
+          aria-pressed={atlas.target === threshold}
+          onclick={() => (atlas.target = threshold)}
+          >≥ {threshold.toFixed(2)}</button
         >{/each}
     </div>
   </div>
@@ -33,8 +35,8 @@
     <table>
       <thead
         ><tr
-          ><th>Engine / variant</th><th>QPS ↑</th><th>Recall@10</th><th
-            >Search setting</th
+          ><th>{t("Engine / variant")}</th><th>QPS ↑</th><th>Recall@10</th><th
+            >{t("Search setting")}</th
           ></tr
         ></thead
       >
@@ -43,9 +45,9 @@
             class:orion-row={c.engine === "orion"}
             ><td
               >{configurationLabels && c.engine === "orion"
-                ? `Orion · ${c.label}`
+                ? `Orion · ${t(c.label)}`
                 : engineName(atlas.catalog, c.engine)}</td
-            ><td>{p ? fmt(p.qps) : "Not reached"}</td><td
+            ><td>{p ? fmt(p.qps) : t("Not reached")}</td><td
               >{p ? p.recall.toFixed(5) : "—"}</td
             ><td class="search-setting"
               >{p?.L !== undefined

@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import type { Snippet } from "svelte";
   import type { AtlasState } from "../app/state.svelte";
   import type { Series, PlotOptions } from "../types";
@@ -26,7 +27,7 @@
   } = $props();
 </script>
 
-<section class="chart-card" aria-label="Performance chart">
+<section class="chart-card" aria-label={t("Performance chart")}>
   <div class="chart-header">
     <div>
       <h3>{title}</h3>
@@ -40,7 +41,7 @@
             if (scale === "speedup") atlas.speedup = e.currentTarget.checked;
             else atlas.logarithmic = e.currentTarget.checked;
           }}
-        />{scale === "speedup" ? "Relative speedup" : "Log scale"}</label
+        />{scale === "speedup" ? t("Relative speedup") : t("Log scale")}</label
       >{/if}
   </div>
   {#if controls}{@render controls()}{/if}
@@ -50,11 +51,11 @@
       {series}
       {...plot}
       onpoint={(s, p) =>
-        (atlas.detail = `${s.label} · ${p.detail || fmt(p.y)}`)}
+        (atlas.detail = `${t(s.label)} · ${p.detail || fmt(p.y)}`)}
     />
     <div class="legend">
       {#each series as s}<span
-          ><i style={`background:${s.color}`}></i>{s.label}</span
+          ><i style={`background:${s.color}`}></i>{t(s.label)}</span
         >{/each}
     </div>
     {#if atlas.detail}<p class="point-detail" aria-live="polite">

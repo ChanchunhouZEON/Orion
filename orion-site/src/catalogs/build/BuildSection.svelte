@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../../app/locale.svelte";
   import type { AtlasState } from "../../app/state.svelte";
   import type { Series } from "../../types";
   import EnginePanel from "../../components/EnginePanel.svelte";
@@ -31,14 +32,14 @@
   <ChartPanel
     {atlas}
     {series}
-    title="Index construction"
-    subtitle="Mean of three construction trials"
+    title={t("Index construction")}
+    subtitle={t("Mean of three construction trials")}
     plot={{
       mode: "bars",
       logarithmic: false,
       xMinimum: 0,
       target: null,
-      yLabel: "Construction time (s) ↓",
+      yLabel: t("Construction time (s) ↓"),
       inlineLabel: null,
     }}
   />
@@ -46,22 +47,22 @@
 <section class="results-card">
   <div class="results-heading">
     <div>
-      <h3>Measurements</h3>
-      <p>Retained measurements from this study.</p>
+      <h3>{t("Measurements")}</h3>
+      <p>{t("Retained measurements from this study.")}</p>
     </div>
   </div>
   <div class="table-scroll">
     <table>
       <thead
         ><tr
-          ><th>Engine</th><th>Graph (s)</th><th>Additional work (s)</th><th
-            >Total (s) ↓</th
-          ></tr
+          ><th>{t("Engine")}</th><th>{t("Graph (s)")}</th><th
+            >{t("Additional work (s)")}</th
+          ><th>{t("Total (s) ↓")}</th></tr
         ></thead
       >
       <tbody
         >{#each series as s}<tr class:orion-row={s.engine === "orion"}
-            ><td>{s.label}</td><td
+            ><td>{t(s.label)}</td><td
               >{s.engine === "orion"
                 ? fmt(profile.orion.graphSeconds, 2)
                 : "—"}</td

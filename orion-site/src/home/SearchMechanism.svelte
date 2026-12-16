@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import { t } from "../app/locale.svelte";
   import ZoneEvidence from "./ZoneEvidence.svelte";
   let phase = $state<"navigation" | "refinement">("navigation");
   const nodes = [
@@ -17,41 +18,51 @@
 <section id="mechanism" class="home-section" aria-labelledby="mechanism-title">
   <div class="home-heading">
     <div>
-      <p class="eyebrow">THE SEARCH MECHANISM</p>
-      <h2 id="mechanism-title">Change the neighborhood as search converges.</h2>
+      <p class="eyebrow">{t("THE SEARCH MECHANISM")}</p>
+      <h2 id="mechanism-title">
+        {t("Change the neighborhood as search converges.")}
+      </h2>
     </div>
     <p>
-      Retain the navigation graph. Reuse selected pruning residuals for
-      refinement.
+      {t(
+        "Retain the navigation graph. Reuse selected pruning residuals for refinement.",
+      )}
     </p>
   </div>
   <div class="mechanism-grid">
     <article class="story-card">
-      <span class="story-kicker">01 / WHERE TO EXPLORE</span>
-      <h3>Follow admission activity.</h3>
+      <span class="story-kicker">{t("01 / WHERE TO EXPLORE")}</span>
+      <h3>{t("Follow admission activity.")}</h3>
       <p>
-        Navigation uses local and remote neighbors. When admission activity
-        falls, refinement uses local neighbors and extras retained from pruning.
+        {t(
+          "Navigation uses local and remote neighbors. When admission activity falls, refinement uses local neighbors and extras retained from pruning.",
+        )}
       </p>
       <div
         class="phase-control"
         role="group"
-        aria-label="Illustrated search phase"
+        aria-label={t("Illustrated search phase")}
       >
         <button
           aria-pressed={phase === "navigation"}
-          onclick={() => (phase = "navigation")}>Navigation</button
+          onclick={() => (phase = "navigation")}>{t("Navigation")}</button
         >
         <button
           aria-pressed={phase === "refinement"}
-          onclick={() => (phase = "refinement")}>Refinement</button
+          onclick={() => (phase = "refinement")}>{t("Refinement")}</button
         >
       </div>
       <svg
         class="neighbor-diagram"
         viewBox="0 0 420 250"
         role="img"
-        aria-label={`${phase === "navigation" ? "Navigation selects local and remote" : "Refinement selects local and extra"} neighbors around the expanded vertex. Schematic, not a measured query.`}
+        aria-label={phase === "navigation"
+          ? t(
+              "Local + remote: preserve broad navigation through the base graph.",
+            )
+          : t(
+              "Local + extra: focus expansion on a different neighborhood after convergence.",
+            )}
       >
         <ellipse
           cx="205"
@@ -95,29 +106,37 @@
           stroke="white"
           stroke-width="4"
         />
-        <text x="200" y="157" text-anchor="middle">expanded vertex</text>
-        <text x="90" y="36" text-anchor="middle">remote</text>
-        <text x="250" y="88" text-anchor="middle">local</text>
-        <text x="108" y="190" text-anchor="middle" fill="#916e31">extra</text>
+        <text x="200" y="157" text-anchor="middle">{t("expanded vertex")}</text>
+        <text x="90" y="36" text-anchor="middle">{t("remote")}</text>
+        <text x="250" y="88" text-anchor="middle">{t("local")}</text>
+        <text x="108" y="190" text-anchor="middle" fill="#916e31"
+          >{t("extra")}</text
+        >
       </svg>
       <p class="phase-explanation" aria-live="polite">
         {phase === "navigation"
-          ? "Local + remote: preserve broad navigation through the base graph."
-          : "Local + extra: focus expansion on a different neighborhood after convergence."}
+          ? t(
+              "Local + remote: preserve broad navigation through the base graph.",
+            )
+          : t(
+              "Local + extra: focus expansion on a different neighborhood after convergence.",
+            )}
       </p>
       <div class="mechanism-notes">
         <p>
-          <strong>The switch is reversible.</strong> Renewed admissions restore navigation.
-          A sustained zero-admission streak can trigger early exit during refinement.
+          <strong>{t("The switch is reversible.")}</strong>
+          {t(
+            "Renewed admissions restore navigation. A sustained zero-admission streak can trigger early exit during refinement.",
+          )}
         </p>
         <p>
-          Admission rate counts steps with at least one accepted candidate over
-          a recent window. Calibration uses unlabeled warmup queries, without
-          ground truth.
+          {t(
+            "Admission rate counts steps with at least one accepted candidate over a recent window. Calibration uses unlabeled warmup queries, without ground truth.",
+          )}
         </p>
       </div>
       <span class="schematic-label"
-        >Schematic · select a phase to inspect its neighbors</span
+        >{t("Schematic · select a phase to inspect its neighbors")}</span
       >
     </article>
     <ZoneEvidence />

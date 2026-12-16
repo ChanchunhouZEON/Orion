@@ -1,0 +1,44 @@
+// Copyright (c) Chanchunhou. All rights reserved.
+// Licensed under the MIT License.
+import messages from "./zh-CN.json";
+import { resolveLanguage } from "./language.mjs";
+
+export const chineseName = messages["Simplified Chinese"];
+const key = "orion.language";
+function initialLanguage() {
+  if (typeof window === "undefined") return "en";
+  let preference;
+  try {
+    preference = localStorage.getItem(key);
+  } catch {
+    /* Storage may be disabled. */
+  }
+  return resolveLanguage(new URL(location.href), preference);
+}
+
+export const locale = {
+  get current() {
+    return language;
+  },
+  toggle() {
+    language = language === "en" ? "zh-CN" : "en";
+    if (typeof window === "undefined") return;
+    const url = new URL(location.href);
+    url.searchParams.set("lang", language);
+    history.replaceState(history.state, "", url);
+    try {
+      localStorage.setItem(key, language);
+    } catch {
+      /* The URL still records the choice. */
+    }
+  },
+};
+let language = $state(initialLanguage());
+
+export function t(message: string): string {
+  if (language === "en") return message;
+  if (Object.hasOwn(messages, message))
+    return messages[message as keyof typeof messages];
+  if (message.includes(" → ")) return message.split(" → ").map(t).join(" → ");
+  return message;
+}
