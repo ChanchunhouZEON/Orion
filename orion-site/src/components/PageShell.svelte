@@ -50,6 +50,14 @@
       </svg>
       <span>ORION <span class="footer-astraeus">ASTRAEUS</span></span>
     </div>
-    <p class="footer-motto">{t("Navigate the vector universe.")}</p>
+    <div class="footer-info">
+      <p class="footer-motto">{t("Navigate the vector universe.")}</p>
+      <small>
+        © 2026 Chan Chunhou ·
+        <a href="https://github.com/ChanchunhouZEON/Orion/blob/pages/LICENSE"
+          >{t("MIT License")}</a
+        >
+      </small>
+    </div>
   </footer>
 </main>

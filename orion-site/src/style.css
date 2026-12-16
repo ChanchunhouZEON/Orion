@@ -547,6 +547,19 @@ footer {
   color: #a47e36;
   font-weight: 500;
 }
+.footer-info {
+  display: grid;
+  gap: 6px;
+  text-align: right;
+  color: var(--muted);
+}
+.footer-info small {
+  font-size: 13px;
+}
+.footer-info a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .footer-motto {
   font-size: 14px;
   letter-spacing: 0.2px;
@@ -662,8 +675,12 @@ footer {
     font-size: 10px;
   }
   footer {
-    gap: 20px;
-    font-size: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .footer-info {
+    text-align: left;
   }
   .legend {
     gap: 8px 14px;

@@ -232,6 +232,7 @@
   "Source ↗": "源码 ↗",
   "Explorer ↗": "可视化 ↗",
   "Navigate the vector universe.": "在向量宇宙中导航。",
+  "MIT License": "MIT 许可证",
   "Measurement notes & protocol": "测量说明与实验方法",
   "Connecting lines guide the eye; they do not add observations. Missing measurements remain unavailable. SIFT1B runs on Xeon; the other datasets run on Apple Silicon.": "连线仅用于辅助阅读，缺失的测量值不作填补。SIFT1B 在 Xeon 上运行，其余数据集在 Apple Silicon 上运行。",
   "At your recall target": "目标召回率下的表现",

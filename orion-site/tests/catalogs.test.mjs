@@ -78,6 +78,11 @@ test("the explanatory homepage remains available before Atlas data loads", async
   const { default: App } = await server.ssrLoadModule("/src/App.svelte");
   const output = render(App).body.replace(/\s+/g, " ");
   assert.match(output, /Vamana-style/);
+  assert.match(output, /© 2026 Chan Chunhou/);
+  assert.match(
+    output,
+    /href="https:\/\/github.com\/ChanchunhouZEON\/Orion\/blob\/pages\/LICENSE">MIT License/,
+  );
   assert.match(output, /Loading measurements/);
   for (const anchor of ["graph-search", "mechanism", "evidence", "atlas"]) {
     assert.match(output, new RegExp(`id="${anchor}"`));
