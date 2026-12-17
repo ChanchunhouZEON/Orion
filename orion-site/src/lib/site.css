@@ -1,0 +1,310 @@
+/* Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. */
+body {
+  background: #fafbfd;
+  color: #142438;
+}
+.masthead {
+  height: auto;
+  min-height: 76px;
+  gap: 30px;
+}
+.masthead nav {
+  color: #304661;
+  font-size: 14px;
+}
+.masthead a:hover,
+.book a:hover {
+  color: #0078ae;
+}
+.space {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  color: #f3faff;
+  min-height: clamp(530px, 48vw, 675px);
+  background: #030814;
+  box-shadow: 0 0 0 100vmax #030814;
+  clip-path: inset(0 -100vmax);
+}
+.network {
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2) 0 32%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 60% 52%, #123554, #030814 70%);
+}
+.network canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  mask-image: linear-gradient(to right, transparent, #000 38%);
+}
+.network button {
+  position: absolute;
+  right: 7%;
+  bottom: 6%;
+  padding: 7px 14px;
+  color: #c3def2;
+  background: #031023af;
+  border: 1px solid #55708b;
+  border-radius: 22px;
+  font-size: 13px;
+}
+.lead {
+  width: 48%;
+  padding-block: 62px;
+}
+.lead small,
+.book small {
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.13em;
+  color: #006693;
+}
+.lead small {
+  color: #ffd291;
+}
+.lead h1,
+.book h1,
+.book h2,
+.book h3 {
+  font-weight: 600;
+  letter-spacing: -0.046em;
+  line-height: 1.08;
+  color: inherit;
+}
+.lead h1 {
+  font-size: clamp(46px, 5.45vw, 82px);
+  margin: 26px 0;
+}
+.lead em {
+  font-style: normal;
+  color: #85e4ff;
+}
+.lead p {
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.62;
+  color: #c2d3e5;
+  max-width: 460px;
+}
+.lead div,
+.book nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 29px;
+  flex-wrap: wrap;
+}
+.lead a {
+  font-size: 16px;
+  font-weight: 560;
+}
+.lead a:first-child {
+  padding: 13px 22px;
+  border-radius: 8px;
+  background: #92e6ff;
+  color: #061627;
+}
+.book {
+  padding: 64px 0;
+  border-bottom: 1px solid #dbe3ec;
+}
+.book h1 {
+  font-size: clamp(38px, 5vw, 68px);
+  margin: 23px 0;
+}
+.book h2 {
+  font-size: clamp(29px, 3.1vw, 44px);
+  margin: 17px 0 26px;
+}
+.book h3 {
+  font-size: clamp(21px, 2.1vw, 27px);
+  margin: 15px 0 10px;
+  line-height: 1.22;
+}
+.book p {
+  color: #536982;
+  line-height: 1.7;
+  font-size: 17px;
+  margin: 16px 0;
+}
+.trio,
+.twins,
+.watch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  margin-top: 30px;
+}
+.twins {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.watch {
+  grid-template-columns: minmax(270px, 410px) 1fr;
+  gap: 6vw;
+  align-items: start;
+}
+.watch video {
+  position: sticky;
+  top: 12px;
+  max-height: 90vh;
+  border-radius: 14px;
+  background: #061425;
+  width: 100%;
+  aspect-ratio: 9/16;
+}
+.book nav a,
+.book article a,
+.book > a {
+  color: #006fa2;
+  font-weight: 550;
+}
+.trio a {
+  border-top: 1px solid #b9cce0;
+  padding: 22px 0 0;
+}
+.book button {
+  border: 1px solid #ccdbe9;
+  background: white;
+  border-radius: 8px;
+  padding: 8px 15px;
+}
+.book nav:has(button) {
+  gap: 8px;
+}
+.book button[aria-pressed="true"] {
+  background: #113354;
+  color: white;
+}
+.book label {
+  display: block;
+  margin: 18px 0;
+}
+.book input {
+  width: 100%;
+  display: block;
+  accent-color: #0078ae;
+}
+.book code {
+  display: block;
+  padding: 18px 22px;
+  background: #091c31;
+  color: #c6ebff;
+  border-radius: 8px;
+  overflow: auto;
+}
+.episode {
+  display: flex;
+  background: #071628;
+  color: white;
+  gap: 26px;
+  border-radius: 14px;
+  align-items: center;
+  padding-right: 18px;
+  overflow: hidden;
+}
+.episode img {
+  width: 32%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.episode small,
+.episode span {
+  color: #85e4ff;
+}
+.book .episode:hover {
+  color: #ffd291;
+}
+.meter {
+  display: grid;
+  grid-template-columns: 160px 1fr 140px 82px;
+  align-items: center;
+  margin: 15px 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.meter span:first-child {
+  text-align: left;
+}
+.meter i {
+  background: #9fbbd0;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+}
+.meter:first-of-type i {
+  background: #008dbe;
+}
+:lang(zh-CN) :is(.lead, .book) :is(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+@media (max-width: 800px) {
+  .masthead {
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+  .masthead nav {
+    width: 100%;
+    order: 3;
+    justify-content: space-between;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .lead {
+    width: 100%;
+    padding: 40px 0 0;
+  }
+  .lead div {
+    gap: 14px;
+  }
+  .lead a {
+    font-size: 14px;
+  }
+  .space {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .network {
+    position: relative;
+    width: 100vw;
+    height: 65vw;
+    max-height: 340px;
+    inset: auto;
+  }
+  .network canvas {
+    mask-image: linear-gradient(transparent, #000 25%);
+  }
+  .book {
+    padding: 38px 0;
+  }
+  .trio,
+  .twins,
+  .watch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .watch video {
+    position: static;
+    max-height: 74vh;
+  }
+  .book nav {
+    gap: 13px;
+  }
+  .book button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .episode {
+    gap: 14px;
+  }
+  .episode h3 {
+    font-size: 18px;
+  }
+  .episode small {
+    font-size: 10px;
+  }
+  .meter {
+    font-size: 12px;
+    grid-template-columns: 85px 1fr 93px 55px;
+  }
+}

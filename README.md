@@ -13,7 +13,7 @@ git clone --single-branch --branch pages https://github.com/ChanchunhouZEON/Orio
 cd orion-pages/orion-site
 npm ci
 npm test
-npm run build -- --base /Orion/
+SITE_BASE=/Orion npm run build
 npm run dev
 ```
 

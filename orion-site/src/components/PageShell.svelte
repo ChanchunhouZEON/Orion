@@ -1,6 +1,7 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
-  import { chineseName, locale, t } from "../app/locale.svelte";
+  import { base } from "$app/paths";
+  import { tr, locale, t } from "../app/locale.svelte";
   import type { Snippet } from "svelte";
   let { children }: { children: Snippet } = $props();
   $effect(() => {
@@ -9,27 +10,25 @@
 </script>
 
 <header class="masthead">
-  <a class="brand" href="https://github.com/ChanchunhouZEON/Orion"
+  <a class="brand" href={base + "/"}
     ><img
-      src={`${import.meta.env.BASE_URL}orion-astraeus.svg`}
+      src={`${base}/orion-astraeus.svg`}
       alt={t("Orion dragon emblem")}
     /><span>ORION <span class="brand-sub">ASTRAEUS</span></span></a
   >
   <nav aria-label={t("Project")}>
-    <a href="#graph-search">{t("Method")}</a><a href="#atlas"
-      >{t("Benchmarks")}</a
-    ><a href="#latency">{t("Latency")}</a>
-    <a href="https://github.com/ChanchunhouZEON/Orion">{t("Source ↗")}</a><a
-      href="https://github.com/ChanchunhouZEON/Orion-Explorer"
-      >{t("Explorer ↗")}</a
-    >
+    <a href={base + "/research/"}>{tr("Research", "研究")}</a>
+    <a href={base + "/learn/"}>{tr("Learn", "课程")}</a>
+    <a href={base + "/benchmarks/"}>{tr("Benchmarks", "实验")}</a>
+    <a href={base + "/docs/"}>{tr("Docs", "文档")}</a>
+    <a href="https://github.com/ChanchunhouZEON/Orion">GitHub ↗</a>
   </nav>
   <button
     class="language"
     type="button"
     lang={locale.current === "en" ? "zh-CN" : "en"}
     onclick={() => locale.toggle()}
-    >{locale.current === "en" ? chineseName : "English"}</button
+    >{locale.current === "en" ? "中文" : "English"}</button
   >
 </header>
 <main>

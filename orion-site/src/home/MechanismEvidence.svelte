@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import {base} from "$app/paths";
   import { t } from "../app/locale.svelte";
   // The curated evidence is independent of the throughput catalog: these are
   // instrumented diagnostic studies, not extra repetitions of its QPS runs.
@@ -190,7 +191,7 @@
         "Mechanism diagnostics and throughput sweeps answer different questions. Explore recall–QPS tradeoffs below.",
       )}
     </p>
-    <a href={`${import.meta.env.BASE_URL}data/mechanism-evidence.json`} download
+    <a href={`${base}/data/mechanism-evidence.json`} download
       >{t("Evidence JSON ↓")}</a
     >
   </div>

@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import {base} from "$app/paths";
   import { t } from "../app/locale.svelte";
   import diagnostics from "../../public/data/search-diagnostics.json";
   let selected = $state("sift");
@@ -152,7 +153,7 @@
           )}
         </p>
         <a
-          href={`${import.meta.env.BASE_URL}data/search-diagnostics.json`}
+          href={`${base}/data/search-diagnostics.json`}
           download>{t("Download signal and zone data ↓")}</a
         >
       </details>

@@ -2,14 +2,14 @@
 
 # Orion Astraeus Website
 
-A light project homepage with interactive method explanations and performance charts built with Svelte, Tailwind CSS and Vite.
+A statically prerendered SvelteKit site with a Three.js camera, interactive lessons and performance charts.
 The curve colors and white chart background follow the Python plotting style.
 A single visible Orion curve is labeled **Ours** at its screen-space midpoint,
 without an arrow. Ablations call the complete configuration **Default**;
 multiple Orion curves use their recipe or variant names in the legend.
 
-The homepage introduces admission-aware Vamana-style search before the Atlas.
-`src/home` separates the overview, phase-selection and cascade schematics, and
+The landing page summarizes measured throughput. The research route hosts method explanations and the benchmarks route loads the Atlas on demand.
+`src/home` separates the graph primer, phase-selection and cascade schematics, and
 controlled evidence panels. The schematics are illustrative, not query traces.
 The explanatory sections remain readable while Atlas measurements load or fail.
 
@@ -49,7 +49,7 @@ Open http://127.0.0.1:8079/ for local development. The public homepage is
 https://chanchunhouzeon.github.io/Orion/.
 
 This directory and its curated JSON live only on the independent `pages`
-branch. Run `npm run build -- --base /Orion/` to reproduce the project-site
+branch. Run `SITE_BASE=/Orion npm run build` to reproduce the project-site
 asset paths locally. The production output is `dist/` and is not committed.
 
 The Orion Website Pages workflow runs `npm ci`, `npm test` and the production
@@ -130,12 +130,15 @@ TypeScript checks.
 
 ## Source layout
 
-`App.svelte` loads the catalog and composes the selected section. Each catalog
+`Benchmarks.svelte` loads the catalog and composes the selected section. Each catalog
 owns its measurement transforms, controls and result tables:
 
 ```text
 src/
-  App.svelte
+  routes/                  # Home, research, courses, benchmarks and docs
+  content/                 # Episode transcripts
+  lib/                     # Scene, lessons and pruning lab
+  Benchmarks.svelte
   app/
     load.ts                 # Public JSON loading and load errors
     state.svelte.ts         # Shared selections and navigation transitions
@@ -240,5 +243,5 @@ are shared across languages.
 The production build serves scripts, fonts, stylesheets, the logo, chart data
 and the latency PDF from the same origin. Source and Explorer links navigate
 to GitHub on demand. The external documentation references in `public/llms.txt`
-are not loaded by the page. Use `npm run build -- --base /` for a standalone
+are not loaded by the page. Use `npm run build` for a standalone
 domain or the existing Pages workflow for project subpaths.

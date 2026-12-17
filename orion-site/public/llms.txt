@@ -26,3 +26,10 @@ Install orion-ann and import orion_ann. The CLI package is orion-ann-cli and its
 - [Calibration diagnostics](https://chanchunhouzeon.github.io/Orion/data/search-diagnostics.json): Historical aggregate measurements, not individual query traces.
 - [PyPI](https://pypi.org/project/orion-ann/): Python wheels and release history.
 - [crates.io](https://crates.io/crates/orion-ann): Rust package versions and dependencies.
+
+## Explore the project
+
+- [Research and paper notes](./research/): graph search, admission, cascades and matched-state measurements.
+- [Lessons](./learn/): two Mandarin episodes, transcripts and an interactive pruning exercise.
+- [Benchmarks](./benchmarks/): throughput, latency, construction, memory and scaling.
+- [Documentation](./docs/): Rust and Python entry points.

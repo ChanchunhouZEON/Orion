@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import {base} from "$app/paths";
   import { t } from "../app/locale.svelte";
   import data from "../../public/data/request-latency.json";
   import LatencyChart from "./LatencyChart.svelte";
@@ -262,9 +263,9 @@
       </div>
     </details>
     <div class="downloads">
-      <a href={`${import.meta.env.BASE_URL}data/request-latency.json`} download
+      <a href={`${base}/data/request-latency.json`} download
         >{t("Measurements & coverage JSON ↓")}</a
-      ><a href={`${import.meta.env.BASE_URL}latency/latency-p99-c8.pdf`}
+      ><a href={`${base}/latency/latency-p99-c8.pdf`}
         >{t("P99 panel · PDF ↗")}</a
       >
     </div>

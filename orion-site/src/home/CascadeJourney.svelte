@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import {base} from "$app/paths";
   import { t } from "../app/locale.svelte";
   let selected = $state(0);
   const recipes = [
@@ -117,7 +118,7 @@
         "It cannot recover a vector missed during traversal or discarded before the finalist set. Exact native-u8 scoring likewise does not make graph traversal exhaustive.",
       )}
     </p>
-    <a href="#atlas">{t("Explore measured cascade combinations ↓")}</a>
+    <a href={base+"/benchmarks/#atlas"}>{t("Explore measured cascade combinations ↓")}</a>
   </div>
   <p class="schematic-label">
     {t(

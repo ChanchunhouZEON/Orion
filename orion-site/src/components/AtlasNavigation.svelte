@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import {base} from "$app/paths";
   import { t } from "../app/locale.svelte";
   import { sections, type AtlasState } from "../app/state.svelte";
   import { supports } from "../model/selection.mjs";
@@ -39,7 +40,7 @@
   </div>
   <a
     class="download"
-    href={`${import.meta.env.BASE_URL}data/${dataset.id}.json`}
+    href={`${base}/data/${dataset.id}.json`}
     download>{t("Dataset JSON ↓")}</a
   >
 </div>

@@ -45,7 +45,7 @@ jobs:
       - name: Check Svelte types and build for the Pages subpath
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: npm run build -- --base "${PAGES_BASE_PATH}/"
+        run: SITE_BASE="${PAGES_BASE_PATH%/}" npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: orion-site/dist/

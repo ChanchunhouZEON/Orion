@@ -20,6 +20,14 @@ export const locale = {
   get current() {
     return language;
   },
+  init() {
+    language = initialLanguage();
+    try {
+      localStorage.setItem(key, language);
+    } catch {
+      /* Storage is optional. */
+    }
+  },
   toggle() {
     language = language === "en" ? "zh-CN" : "en";
     if (typeof window === "undefined") return;
@@ -33,7 +41,8 @@ export const locale = {
     }
   },
 };
-let language = $state(initialLanguage());
+let language = $state("en");
+export const tr = (en: string, zh: string) => (language === "en" ? en : zh);
 
 export function t(message: string): string {
   if (language === "en") return message;

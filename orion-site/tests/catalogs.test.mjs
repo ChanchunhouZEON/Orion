@@ -74,10 +74,9 @@ test("beam walkthrough retains sorted candidates and follows graph adjacency", a
   assert.ok(!admission.beam.includes("A"));
 });
 
-test("the explanatory homepage remains available before Atlas data loads", async () => {
-  const { default: App } = await server.ssrLoadModule("/src/App.svelte");
-  const output = render(App).body.replace(/\s+/g, " ");
-  assert.match(output, /Vamana-style/);
+test("research and benchmarks render independently of the landing page", async () => {
+  const output = await renderSections();
+  assert.match(output, /Vamana/);
   assert.match(output, /© 2026 Chan Chunhou/);
   assert.match(
     output,
@@ -86,7 +85,7 @@ test("the explanatory homepage remains available before Atlas data loads", async
   assert.match(output, /Loading measurements/);
   for (const anchor of ["graph-search", "mechanism", "evidence", "atlas"]) {
     assert.match(output, new RegExp(`id="${anchor}"`));
-    assert.match(output, new RegExp(`href="#${anchor}"`));
+    assert.match(output, new RegExp(`href="[^"]*#${anchor}"`));
   }
   assert.match(output, /Schematic/);
   assert.match(output, /Early exit stays off/);
@@ -144,8 +143,7 @@ test("historical signal and zone data retain their measurement scope", async () 
 });
 
 test("the method story distinguishes search, pruning, controller rate and candidate yield", async () => {
-  const { default: App } = await server.ssrLoadModule("/src/App.svelte");
-  const output = render(App).body.replace(/\s+/g, " ");
+  const output = await renderSections();
   assert.match(output, /100K base subset/);
   assert.match(output, /not an individual query/);
   assert.match(output, /candidate eligibility/);
@@ -290,3 +288,19 @@ test("switching language preserves Atlas state and renders translated controls",
   }
   assert.equal(html(atlas), english);
 });
+
+async function renderSections() {
+  const parts = await Promise.all(
+    ["components/PageShell", "routes/research/+page", "Benchmarks"].map(
+      async (file) =>
+        (await server.ssrLoadModule("/src/" + file + ".svelte")).default,
+    ),
+  );
+  return parts
+    .map(
+      (part, i) =>
+        render(part, { props: i ? {} : { children: () => {} } }).body,
+    )
+    .join(" ")
+    .replace(/\s+/g, " ");
+}
