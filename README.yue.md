@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://chanchunhouzeon.github.io/Orion/"><img alt="Homepage: Orion Astraeus" src="https://img.shields.io/badge/homepage-Orion_Astraeus-377EAD?style=flat&amp;labelColor=17263D" /></a>
+  <a href="https://orion-ann.com/"><img alt="Homepage: Orion Astraeus" src="https://img.shields.io/badge/homepage-Orion_Astraeus-377EAD?style=flat&amp;labelColor=17263D" /></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@
 
 ## 效能
 
-喺 [Orion Astraeus 項目主頁](https://chanchunhouzeon.github.io/Orion/)了解圖搜尋同剪枝機制、admission 診斷，並互動比較 QPS–recall 曲線、cascade 組合同消融實驗。
+喺 [Orion Astraeus 項目主頁](https://orion-ann.com/)了解圖搜尋同剪枝機制、admission 診斷，並互動比較 QPS–recall 曲線、cascade 組合同消融實驗。
 
 呢批數據集涵蓋圖像描述子、學習得到嘅視覺特徵、詞向量同段落向量，用嚟檢驗低維同高維搜尋，以及由百萬到十億條向量規模下嘅效能。所有欄位都用 **8 條執行緒、k=10、Recall@10 ≥ 0.95**；每個結果都係達到目標召回率嘅最快實測 QPS 中位數，唔做插值。Wiki-Ada-1M 欄入面嘅括號會標出實際 Recall@10；揀出嚟嘅測量點並唔係同一個召回率。
 
@@ -77,7 +77,7 @@ SIFT1B 喺 Intel Xeon Platinum 8358P（Linux/AVX-512）上執行；其餘七個�
 | USearch native (no GIL) | 3 | 5.71× / 5.64× / 5.56× | 3 | 4.05× / 3.46× / 3.29× |
 
 Apple M4 Max · k=10 · 三輪 · 1 或 8 個並發客戶端。
-詳細延遲數據同量度方法見[主頁](https://chanchunhouzeon.github.io/Orion/#latency)。
+[P99 結果](https://orion-ann.com/paper/?lang=zh#sec:tail) · [完整曲線同量度方法](https://orion-ann.com/paper/?lang=zh#app:latency) · [互動延遲圖表](https://orion-ann.com/benchmarks/?lang=zh#latency)
 
 ## 使用例子
 
@@ -231,6 +231,21 @@ cargo doc --locked -p orion-ann --no-deps --open
 [架構](docs/architecture.md) · [優化](docs/optimizations.md) · [測試同 CI](docs/testing.md) · [程式碼結構](docs/code-structure.md) · [消融實驗](docs/ablation-study.md) · [歷史圖表](docs/historical-benchmarks.md)。
 
 [貢獻指南](CONTRIBUTION.md) · [變更記錄](CHANGELOG.md)。
+
+## 引用
+
+[睇技術報告](https://orion-ann.com/paper/) · [下載 BibTeX](https://orion-ann.com/paper/orion.bib)
+
+```bibtex
+@techreport{chen2026orion,
+  title = {{Orion}: Admission-Aware Cascades for Graph-Based Approximate Nearest Neighbor Search},
+  author = {Chen, Junhao},
+  institution = {Orion Project},
+  type = {Technical Report},
+  year = {2026},
+  url = {https://orion-ann.com/paper/}
+}
+```
 
 ## 授權條款
 
