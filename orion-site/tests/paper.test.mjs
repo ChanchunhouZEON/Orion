@@ -23,16 +23,15 @@ test("cross-references resolve uniquely and the figures are local", () => {
   assert.equal(targets.size, ids.length);
   for (const [, id] of report.matchAll(/href="#([^"]+)"/g))
     assert.ok(targets.has(id), id);
-  const images = [...report.matchAll(/src="FIGROOT\/([\w.-]+\.png)"/g)];
+  const images = [...report.matchAll(/src="FIGROOT\/([\w.-]+\.svg)"/g)];
   assert.equal(images.length, 32);
-  for (const [, name] of images)
-    assert.equal(
-      readFileSync(
-        new URL("../public/paper/figures/" + name, import.meta.url),
-      ).readUInt32BE(),
-      0x89504e47,
-      name,
-    );
+  for (const [, name] of images) {
+    const svg = read("../public/paper/figures/" + name);
+    assert.match(svg, /<svg [^>]*viewBox="/);
+    assert.match(svg, /<path /);
+    assert.doesNotMatch(svg, /<(?:script|image|foreignObject)\b|href="(?!#)/i);
+  }
+  assert.ok(images.some(([, name]) => name === "orion_pipeline.svg"));
 });
 
 test("the website README shares the downloadable citation", () => {

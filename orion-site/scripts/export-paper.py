@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from xml.etree import ElementTree
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -100,26 +101,19 @@ def table(tex):
 
 def plot(tex, caption):
     filename = re.search(r"\\includegraphics\[.*?\]{figures/([^}]+).pdf}", tex)[1]
-    target = assets / filename
+    target = assets / f"{filename}.svg"
     subprocess.run(
-        [
-            "pdftoppm",
-            "-png",
-            "-singlefile",
-            "-scale-to",
-            "2100",
-            src / f"figures/{filename}.pdf",
-            target,
-        ],
+        ["pdftocairo", "-svg", src / f"figures/{filename}.pdf", target],
         check=True,
     )
-    # Intrinsic dimensions keep deep links stable as lazy graphics load.
-    data = target.with_suffix(".png").read_bytes()
-    w, h = (int.from_bytes(data[i : i + 4], "big") for i in [16, 20])
+    # Round only the HTML dimensions. The vector viewBox keeps the original scale.
+    svg = ElementTree.parse(target).getroot()
+    _, _, width, height = map(float, svg.attrib["viewBox"].split())
+    w, h = round(width * 10), round(height * 10)
     text = html.escape(caption, quote=True)
     return (
-        f'<a class="plot" href="FIGROOT/{filename}.png"><img loading="lazy" '
-        f'width="{w}" height="{h}" src="FIGROOT/{filename}.png" alt="{text}"></a>'
+        f'<a class="plot" href="FIGROOT/{filename}.svg"><img loading="lazy" '
+        f'width="{w}" height="{h}" src="FIGROOT/{filename}.svg" alt="{text}"></a>'
     )
 
 

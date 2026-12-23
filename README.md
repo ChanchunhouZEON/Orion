@@ -1,6 +1,6 @@
 # Orion Astraeus Website
 
-[Open the homepage](https://chanchunhouzeon.github.io/Orion/) · [Orion library](https://github.com/ChanchunhouZEON/Orion/tree/main)
+[Open the homepage](https://orion-ann.com/) · [Orion library](https://github.com/ChanchunhouZEON/Orion/tree/main)
 
 [Text-only documentation index](orion-site/public/llms.txt) · [Application quickstart](https://github.com/ChanchunhouZEON/Orion/blob/main/docs/quickstart.md)
 

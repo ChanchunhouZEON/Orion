@@ -251,11 +251,18 @@ to GitHub on demand. The external documentation references in `public/llms.txt`
 are not loaded by the page. Use `npm run build` for a standalone
 domain or the existing Pages workflow for project subpaths.
 
+## Project counters
+
+The Pages build refreshes GitHub stars, cumulative crates.io downloads and
+monthly PyPI downloads. A failed request keeps the dated value for that
+source. Local builds use the checked-in snapshot. Run
+`node scripts/project-stats.mjs --refresh` to refresh it manually.
+
 ## Technical report
 
 The paper route serves the full English report as prerendered HTML. The
 introduction and navigation follow the site language. The checked-in article
-uses native MathML and local figures. No PDF or TeX tools are needed by CI.
+uses native MathML and local SVG figures exported from the original vector PDFs. No PDF or TeX tools are needed by CI.
 
 To refresh from the reviewed single-column sources, use Python 3.12, pdfLaTeX,
 Pandoc 3.5 and Poppler. Run the exporter only on trusted Orion sources.
