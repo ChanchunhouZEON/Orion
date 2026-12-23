@@ -27,7 +27,15 @@
 </div>
 <Research />
 <section class="book" id="reports">
-  <small>TECHNICAL REPORT / 01</small>
+  <small>{tr("TECHNICAL REPORT", "技术报告")} / 2026</small>
+  <h2>Orion: Admission-Aware Cascades for Graph-Based Approximate Nearest Neighbor Search</h2>
+  <nav>
+    <a href={base + "/paper/"}>{tr("Read the full report", "阅读完整报告")} →</a>
+    <a href={base + "/paper/#citation"}>{tr("Cite Orion", "引用 Orion")} ↗</a>
+  </nav>
+</section>
+<section class="book">
+  <small>{tr("CONTROLLED EXPERIMENT", "对照实验")} / 01</small>
   <h2>
     {tr(
       "What changes after the same search prefix?",

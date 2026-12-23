@@ -25,3 +25,21 @@ The deployment environment only permits the `pages` branch.
 See [orion-site/README.md](orion-site/README.md) for the UI, data protocol and
 source layout. Keep the Pages workflow definition synchronized with the copy
 on `main`, which makes manual runs discoverable from the default branch.
+
+## Citation
+
+Read the [technical report](https://orion-ann.com/paper/) or
+[download BibTeX](https://orion-ann.com/paper/orion.bib).
+
+[P99 results](https://orion-ann.com/paper/#sec:tail) · [Appendix P](https://orion-ann.com/paper/#app:latency) · [Interactive latency charts](https://orion-ann.com/benchmarks/#latency)
+
+```bibtex
+@techreport{chen2026orion,
+  title = {{Orion}: Admission-Aware Cascades for Graph-Based Approximate Nearest Neighbor Search},
+  author = {Chen, Junhao},
+  institution = {Orion Project},
+  type = {Technical Report},
+  year = {2026},
+  url = {https://orion-ann.com/paper/}
+}
+```

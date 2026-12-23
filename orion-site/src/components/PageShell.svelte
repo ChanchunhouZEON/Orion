@@ -18,6 +18,7 @@
   >
   <nav aria-label={t("Project")}>
     <a href={base + "/research/"}>{tr("Research", "研究")}</a>
+    <a href={base + "/paper/"}>{tr("Paper", "论文")}</a>
     <a href={base + "/learn/"}>{tr("Learn", "课程")}</a>
     <a href={base + "/benchmarks/"}>{tr("Benchmarks", "实验")}</a>
     <a href={base + "/docs/"}>{tr("Docs", "文档")}</a>

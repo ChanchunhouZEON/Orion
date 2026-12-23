@@ -53,6 +53,7 @@
     </p>
     <div>
       <a href={base + "/docs/"}>{tr("Get started", "快速开始")} ↗</a><a
+        href={base + "/paper/"}>{tr("Read the paper", "阅读论文")} →</a><a
         href={base + "/learn/"}>{tr("Watch the series", "观看课程")} →</a
       >
     </div>

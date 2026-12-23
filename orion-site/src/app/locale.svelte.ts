@@ -1,5 +1,7 @@
 // Copyright (c) Chanchunhou. All rights reserved.
 // Licensed under the MIT License.
+import { replaceState } from "$app/navigation";
+import { page } from "$app/state";
 import messages from "./zh-CN.json";
 import { resolveLanguage } from "./language.mjs";
 
@@ -33,7 +35,7 @@ export const locale = {
     if (typeof window === "undefined") return;
     const url = new URL(location.href);
     url.searchParams.set("lang", language);
-    history.replaceState(history.state, "", url);
+    replaceState(url, page.state);
     try {
       localStorage.setItem(key, language);
     } catch {

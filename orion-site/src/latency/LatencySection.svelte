@@ -1,7 +1,7 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
   import {base} from "$app/paths";
-  import { t } from "../app/locale.svelte";
+  import { t, tr } from "../app/locale.svelte";
   import data from "../../public/data/request-latency.json";
   import LatencyChart from "./LatencyChart.svelte";
   import LatencySummary from "./LatencySummary.svelte";
@@ -263,6 +263,7 @@
       </div>
     </details>
     <div class="downloads">
+      <a href={base + "/paper/#app:latency"}>{tr("Appendix P · Full curves and methods", "附录 P · 完整曲线与测量方法")}</a>
       <a href={`${base}/data/request-latency.json`} download
         >{t("Measurements & coverage JSON ↓")}</a
       ><a href={`${base}/latency/latency-p99-c8.pdf`}

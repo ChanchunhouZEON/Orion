@@ -6,6 +6,7 @@ Install orion-ann and import orion_ann. The CLI package is orion-ann-cli and its
 
 ## Start here
 
+- [Orion technical report](https://orion-ann.com/paper/) · [BibTeX](https://orion-ann.com/paper/orion.bib) — Algorithm, analysis, measurements and appendices.
 - [Runnable Python, Rust and CLI quickstart](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/docs/quickstart.md): Build a local index, calibrate per k, retrieve business IDs and scores, restore a snapshot, or estimate file memory. Includes common errors.
 - [Python API](https://raw.githubusercontent.com/ChanchunhouZEON/Orion/main/orion-py/README.md): NumPy arrays, file input, supported dtypes, calibration and exceptions.
 - [Rust API](https://docs.rs/orion-ann/latest/orion_ann/): Public types, methods and feature flags. Select the installed crate version when targeting an older release.
