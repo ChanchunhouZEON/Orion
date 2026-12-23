@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <a href="https://chanchunhouzeon.github.io/Orion/"><img alt="Homepage: Orion Astraeus" src="https://img.shields.io/badge/homepage-Orion_Astraeus-377EAD?style=flat&amp;labelColor=17263D" /></a>
+  <a href="https://orion-ann.com/"><img alt="Homepage: Orion Astraeus" src="https://img.shields.io/badge/homepage-Orion_Astraeus-377EAD?style=flat&amp;labelColor=17263D" /></a>
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@
 
 ## 性能
 
-在 [Orion Astraeus 项目主页](https://chanchunhouzeon.github.io/Orion/)了解图搜索与剪枝机制、admission 诊断，并交互比较 QPS–recall 曲线、cascade 组合与消融实验。
+在 [Orion Astraeus 项目主页](https://orion-ann.com/)了解图搜索与剪枝机制、admission 诊断，并交互比较 QPS–recall 曲线、cascade 组合与消融实验。
 
 这些数据集涵盖图像描述子、学习得到的视觉特征、词向量和段落向量，用于检验低维与高维搜索，以及百万到十亿向量规模下的性能。所有列均使用 **8 线程、k=10、Recall@10 ≥ 0.95**；每个结果取达到目标召回率的最快实测 QPS 中位数，不进行插值。Wiki-Ada-1M 单元格的括号内标出实际 Recall@10；所选测量点的召回率并不相同。
 
@@ -83,7 +83,7 @@ SIFT1B 运行于 Intel Xeon Platinum 8358P（Linux/AVX-512）；其余七个数�
 | USearch native (no GIL) | 3 | 5.71× / 5.64× / 5.56× | 3 | 4.05× / 3.46× / 3.29× |
 
 Apple M4 Max · k=10 · 三轮 · 1 或 8 个并发客户端。
-详细延迟数据和测量方法见[主页](https://chanchunhouzeon.github.io/Orion/#latency)。
+[P99 结果](https://orion-ann.com/paper/?lang=zh#sec:tail) · [完整曲线与测量方法](https://orion-ann.com/paper/?lang=zh#app:latency) · [交互式延迟图表](https://orion-ann.com/benchmarks/?lang=zh#latency)
 
 ## 使用示例
 
@@ -236,6 +236,21 @@ cargo doc --locked -p orion-ann --no-deps --open
 [架构](docs/architecture.md) · [优化](docs/optimizations.md) · [测试与 CI](docs/testing.md) · [代码结构](docs/code-structure.md) · [消融实验](docs/ablation-study.md) · [历史图表](docs/historical-benchmarks.md)。
 
 [贡献指南](CONTRIBUTION.md) · [变更记录](CHANGELOG.md)。
+
+## 引用
+
+[阅读技术报告](https://orion-ann.com/paper/?lang=zh) · [下载 BibTeX](https://orion-ann.com/paper/orion.bib)
+
+```bibtex
+@techreport{chen2026orion,
+  title = {{Orion}: Admission-Aware Cascades for Graph-Based Approximate Nearest Neighbor Search},
+  author = {Chen, Junhao},
+  institution = {Orion Project},
+  type = {Technical Report},
+  year = {2026},
+  url = {https://orion-ann.com/paper/}
+}
+```
 
 ## 许可证
 
