@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://chanchunhouzeon.github.io/Orion/"><img alt="Homepage: Orion Astraeus" src="https://img.shields.io/badge/homepage-Orion_Astraeus-377EAD?style=flat&amp;labelColor=17263D" /></a>
+  <a href="https://orion-ann.com/"><img alt="Homepage: Orion Astraeus" src="https://img.shields.io/badge/homepage-Orion_Astraeus-377EAD?style=flat&amp;labelColor=17263D" /></a>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ graph and sidecar objects.
 
 ## Performance
 
-Explore the search method, admission diagnostics, QPS–recall curves, and cascade comparisons on the [Orion Astraeus homepage](https://chanchunhouzeon.github.io/Orion/).
+Explore the search method, admission diagnostics, QPS–recall curves, and cascade comparisons on the [Orion Astraeus homepage](https://orion-ann.com/).
 
 These datasets span image descriptors, learned visual features, word embeddings
 and passage embeddings, covering low- and high-dimensional search as well as
@@ -98,8 +98,7 @@ not a ranking across baselines.
 | USearch native (no GIL) | 3 | 5.71× / 5.64× / 5.56× | 3 | 4.05× / 3.46× / 3.29× |
 
 Apple M4 Max · k=10 · three rounds · 1 or 8 concurrent clients.
-See the [homepage](https://chanchunhouzeon.github.io/Orion/#latency)
-for detailed latency measurements and methodology.
+[P99 results](https://orion-ann.com/paper/#sec:tail) · [Full curves and methodology](https://orion-ann.com/paper/#app:latency) · [Interactive latency charts](https://orion-ann.com/benchmarks/#latency)
 
 ## Examples
 
@@ -283,6 +282,21 @@ cargo doc --locked -p orion-ann --no-deps --open
 [Ablation studies](docs/ablation-study.md) · [Historical figures](docs/historical-benchmarks.md).
 
 [Contributing](CONTRIBUTION.md) · [Changelog](CHANGELOG.md).
+
+## Citation
+
+[Read the technical report](https://orion-ann.com/paper/) · [Download BibTeX](https://orion-ann.com/paper/orion.bib)
+
+```bibtex
+@techreport{chen2026orion,
+  title = {{Orion}: Admission-Aware Cascades for Graph-Based Approximate Nearest Neighbor Search},
+  author = {Chen, Junhao},
+  institution = {Orion Project},
+  type = {Technical Report},
+  year = {2026},
+  url = {https://orion-ann.com/paper/}
+}
+```
 
 ## License
 
