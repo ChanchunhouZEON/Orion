@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vite/
 .svelte-kit/
+.wrangler/
+.dev.vars*
+public/data/project-stats.json

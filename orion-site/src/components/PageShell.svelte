@@ -2,7 +2,15 @@
 <script lang="ts">
   import { base } from "$app/paths";
   import { tr, locale, t } from "../app/locale.svelte";
-  import stats from "../content/project-stats.json";
+  import { projectStats } from "../lib/project-stats.mjs";
+  import type { Snippet } from "svelte";
+  let { children, seed = {} }: { children: Snippet; seed?: object } = $props();
+  const stats = $derived(
+    projectStats(
+      seed,
+      import.meta.env.VITE_STATS_URL || base + "/data/project-stats.json",
+    ),
+  );
   let menuOpen = $state(false);
   const compact = new Intl.NumberFormat("en", {
     notation: "compact",
@@ -14,25 +22,23 @@
       label: "GitHub",
       description: tr("GitHub stars", "GitHub 星标"),
       href: "https://github.com/ChanchunhouZEON/Orion",
-      ...stats.stars,
+      ...$stats.stars,
     },
     {
       id: "crate",
       label: "crates.io",
       description: tr("Total crate downloads", "Rust 包累计下载"),
       href: "https://crates.io/crates/orion-ann",
-      ...stats.crate,
+      ...$stats.crate,
     },
     {
       id: "pypi",
       label: tr("PyPI · 1mo", "PyPI · 近月"),
       description: tr("PyPI downloads in the last month", "PyPI 近一个月下载"),
       href: "https://pypistats.org/packages/orion-ann",
-      ...stats.pypi,
+      ...$stats.pypi,
     },
   ]);
-  import type { Snippet } from "svelte";
-  let { children }: { children: Snippet } = $props();
   $effect(() => {
     document.documentElement.lang = locale.current;
   });
@@ -64,7 +70,10 @@
   </nav>
   <div class="counters">
     {#each counters as stat}
-      {@const info = stat.description + " · " + stat.value + " · " + stat.date}
+      {@const info =
+        stat.value == null
+          ? stat.description
+          : stat.description + " · " + stat.value + " · " + stat.date}
       <a class={stat.id} href={stat.href} title={info} aria-label={info}>
         <svg
           width="16"
@@ -89,7 +98,9 @@
             <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
           {/if}
         </svg>
-        <span>{stat.label}</span><b>{compact.format(stat.value)}</b>
+        <span>{stat.label}</span><b
+          >{stat.value == null ? "—" : compact.format(stat.value)}</b
+        >
       </a>
     {/each}
   </div>

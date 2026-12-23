@@ -253,10 +253,28 @@ domain or the existing Pages workflow for project subpaths.
 
 ## Project counters
 
-The Pages build refreshes GitHub stars, cumulative crates.io downloads and
-monthly PyPI downloads. A failed request keeps the dated value for that
-source. Local builds use the checked-in snapshot. Run
-`node scripts/project-stats.mjs --refresh` to refresh it manually.
+The Pages repository variable `ORION_STATS_URL` supplies the public
+`VITE_STATS_URL` at build time. The site prerenders a dated snapshot and
+subscribes to the public endpoint while visible. It checks on mount, when
+the tab becomes visible and every ten minutes. Without that variable it
+reads the local snapshot. Run `node scripts/project-stats.mjs --refresh`
+to generate one locally. Missing values appear as dashes.
+
+The Cloudflare Worker in `worker/` reads GitHub stars hourly, cumulative
+crates.io downloads every six hours and rolling monthly PyPI downloads
+daily. If the GitHub API fails, only an exact integer from the Shields.io
+star badge is accepted as a fallback. Each failed source keeps its previous timestamp and count. Visitors
+read only the cached KV document. Run `npx wrangler@4 deploy` inside
+`worker/` after changing the service. Site deployments are independent.
+
+- Public snapshot at `https://orion-project-stats.orion-ann.workers.dev/v1/stats`.
+- Administrators can run `./scripts/refresh-stats.sh` from this directory.
+  The response lists successful sources. KV replication and the tab polling
+  interval can delay visibility. Reload the page to check sooner.
+- Keep the bearer token in `~/.config/orion/stats-refresh` with mode 600.
+  To rotate it, update that file and run
+  `npx wrangler@4 secret put REFRESH_TOKEN < ~/.config/orion/stats-refresh`
+  inside `worker/`. Never put this value in a Vite variable.
 
 ## Technical report
 

@@ -7,8 +7,8 @@
   import "../lib/site.css";
   import { onMount } from "svelte";
   import { locale } from "../app/locale.svelte";
-  let { children } = $props();
+  let { children, data } = $props();
   onMount(() => locale.init());
 </script>
 
-<PageShell>{@render children()}</PageShell>
+<PageShell seed={data.stats}>{@render children()}</PageShell>
