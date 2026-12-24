@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import SocialCard from "$lib/SocialCard.svelte";
   import { base } from "$app/paths";
   import { onMount, tick } from "svelte";
   import { tr } from "../../app/locale.svelte";
@@ -105,17 +106,18 @@
 
 <svelte:head>
   <title>{title}</title>
-  <link rel="canonical" href={url} />
   <meta name="citation_title" content={title} />
   <meta name="citation_author" content="Chen, Junhao" />
   <meta name="citation_publication_date" content="2026" />
   <meta name="citation_technical_report_institution" content="Orion Project" />
   <meta name="citation_abstract_html_url" content={url} />
-  <meta
-    name="description"
-    content="Junhao Chen's technical report on admission-aware graph search. Read the algorithm, proofs, benchmarks and appendices."
-  />
 </svelte:head>
+<SocialCard
+  page="paper"
+  {title}
+  description="Junhao Chen's technical report on admission-aware graph search. Read the algorithm, proofs, benchmarks and appendices."
+  alt="Orion technical report by Junhao Chen with the first page of the paper and its abstract."
+/>
 
 {#snippet index()}
   <nav aria-label={tr("Report contents", "报告目录")}>

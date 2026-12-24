@@ -1,5 +1,6 @@
 <!-- Copyright (c) Chanchunhou. All rights reserved. Licensed under the MIT License. -->
 <script lang="ts">
+  import SocialCard from "$lib/SocialCard.svelte";
   import { base } from "$app/paths";
   import { onMount } from "svelte";
   import { tr } from "../app/locale.svelte";
@@ -29,13 +30,15 @@
   });
 </script>
 
-<svelte:head
-  ><title>Orion Astraeus · {tr("Adaptive graph search", "自适应图检索")}</title>
-  <meta
-    name="description"
-    content="Search vectors in Rust and Python with Orion. Explore adaptive Vamana-style graph search through interactive lessons and measured benchmarks."
-  /></svelte:head
->
+<svelte:head>
+  <title>Orion Astraeus · {tr("Adaptive graph search", "自适应图检索")}</title>
+</svelte:head>
+<SocialCard
+  page="home"
+  title="Orion Astraeus · Adaptive graph search"
+  description="Search vectors in Rust and Python with Orion. Explore adaptive Vamana-style graph search through interactive lessons and measured benchmarks."
+  alt="Orion follows a gold path through a vector graph. Search smarter. Explore less. One billion vectors, eight CPU threads."
+/>
 <section class="space">
   <Network />
   <div class="lead">
